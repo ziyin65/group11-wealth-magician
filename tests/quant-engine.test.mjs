@@ -305,6 +305,11 @@ test('Usability copy: search existing, plain notes, DCA, tabs and consistent exp
     assert.ok(html.includes(phrase), phrase);
   }
   assert.ok(html.includes('id="dca-monthly-input"'));
+  assert.ok(html.includes('id="dca-result" class="dca-result"'));
+  assert.ok(html.includes('app.js?v=20261225-dca2'));
+  const appJs = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.ok(appJs.includes('function renderDcaResult'));
+  assert.ok(appJs.includes("addEventListener('change', onDcaInput)"));
   assert.ok(app.includes('尚未上市或資料不足'));
   // 2020-like buffer: portfolio -11.5% vs market -19.2% must not say 相近
   const scenario = { id:'mock2020', name:'Mock 2020', period:'2020/01 – 2020/02', dates:['2020-01','2020-02'], labels:['20/01','20/02'], description:'x', monthlyReturns:{ '0050.TW':[-0.192,0], SPY:[-0.192,0], '2330.TW':[-0.115,0] } };

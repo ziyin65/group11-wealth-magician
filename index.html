@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>理財魔術師：我的投資配方算算看</title>
   <meta name="description" content="專為散戶打造的量化投資沙盒：先測年齡與風險適配，再自由調配台美股與 ETF 配方、相關性體檢、黃金比例最佳化、真實歷史區間回測與下單股數試算。" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=20261225-dca2" />
 </head>
 <body>
   <header class="app-header">
@@ -328,7 +328,13 @@
               <input id="dca-monthly-input" name="dca-monthly-input" type="number" min="1000" step="1000" value="5000" class="num-input" />
             </label>
           </div>
-          <div id="dca-result" class="order-summary-strip"></div>
+          <div id="dca-result" class="dca-result" aria-live="polite">
+            <div class="dca-result-card"><span>每月投入</span><strong>計算中…</strong></div>
+            <div class="dca-result-card"><span>投入期數</span><strong>計算中…</strong></div>
+            <div class="dca-result-card"><span>投入總額</span><strong>計算中…</strong></div>
+            <div class="dca-result-card"><span>歷史試算累積</span><strong>計算中…</strong></div>
+            <div class="dca-result-card"><span>損益</span><strong>計算中…</strong></div>
+          </div>
         </div>
         <div class="order-sheet-box">
           <div class="frontier-header">
@@ -353,6 +359,6 @@
     投資一定有風險。主樣本資料期間 2020-08～2026-11，危機區間回測採用真實歷史月頻資料；月頻資料無法呈現月內回撤、未計交易成本與稅負，歷史績效不代表未來表現。本工具僅供學術研究與量化教育試算，不構成任何證券或 ETF 之買賣建議。
   </footer>
 
-  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/app.js?v=20261225-dca2"></script>
 </body>
 </html>

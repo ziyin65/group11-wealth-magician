@@ -11,7 +11,7 @@ import {
   formatDesensitizedShareSummary,
   buildAgeFitTemplate,
   computeDollarCostAveraging,
-} from './workflow-business.js';
+} from './workflow-business.js?v=20261225-dca2';
 
 const PALETTE = ['#0b4a9f', '#10b981', '#f59e0b', '#6366f1', '#ec4899', '#14b8a6', '#8b5cf6', '#f97316'];
 const STORAGE_KEY = 'wealth_magician_consumer_recipes_v1';
@@ -174,11 +174,13 @@ function initControls() {
     renderChartTab();
   });
 
-  $('dca-monthly-input')?.addEventListener('input', (e) => {
+  const onDcaInput = (e) => {
     const v = Number(e.target.value);
     state.dcaMonthly = Number.isFinite(v) && v >= 0 ? v : 5000;
-    renderAnalysisOnly();
-  });
+    renderDcaResult();
+  };
+  $('dca-monthly-input')?.addEventListener('input', onDcaInput);
+  $('dca-monthly-input')?.addEventListener('change', onDcaInput);
 
   $('cap-slider').addEventListener('input', (e) => {
     state.maxWeightCap = Number(e.target.value) / 100;
@@ -713,6 +715,21 @@ function renderChartTab() {
   );
 }
 
+function renderDcaResult(assetsArg, weightsArg) {
+  const dcaEl = $('dca-result');
+  if (!dcaEl) return;
+  const assets = assetsArg || state.holdings.map((h) => ASSET_MAP[h.ticker]).filter(Boolean);
+  const weights = weightsArg || state.holdings.map((h) => h.weight);
+  const dca = computeDollarCostAveraging(assets, weights, state.dcaMonthly);
+  dcaEl.innerHTML = `
+    <div class="dca-result-card"><span>每月投入</span><strong>${fmtMoney(dca.monthlyAmount)}</strong></div>
+    <div class="dca-result-card"><span>投入期數</span><strong>${dca.months} 個月</strong></div>
+    <div class="dca-result-card"><span>投入總額</span><strong>${fmtMoney(dca.totalInvested)}</strong></div>
+    <div class="dca-result-card"><span>歷史試算累積</span><strong>${fmtMoney(dca.finalValue)}</strong></div>
+    <div class="dca-result-card"><span>損益</span><strong>${dca.profit >= 0 ? '+' : ''}${fmtMoney(dca.profit)}（${fmtPct(dca.totalReturnPct)}）</strong></div>
+    <div class="dca-result-note">歷史試算非保證，未計手續費、稅負與滑價。</div>`;
+}
+
 function renderExecutionTab(assets, metrics, stress2008) {
   const mdd2008 = stress2008 && stress2008.available ? stress2008.portfolioMaxDrawdown : null;
   const rf = evaluateRiskFit(state.riskFitAnswers, metrics.volatility, mdd2008);
@@ -737,17 +754,7 @@ function renderExecutionTab(assets, metrics, stress2008) {
     });
   }
 
-  const dca = computeDollarCostAveraging(assets, metrics.weights, state.dcaMonthly);
-  const dcaEl = $('dca-result');
-  if (dcaEl) {
-    dcaEl.innerHTML = `
-    <span>每月投入：<strong>${fmtMoney(dca.monthlyAmount)}</strong></span>
-    <span>投入期數：<strong>${dca.months} 個月</strong></span>
-    <span>投入總額：<strong>${fmtMoney(dca.totalInvested)}</strong></span>
-    <span>歷史試算累積：<strong>${fmtMoney(dca.finalValue)}</strong></span>
-    <span>損益：<strong>${dca.profit >= 0 ? '+' : ''}${fmtMoney(dca.profit)}（${fmtPct(dca.totalReturnPct)}）</strong></span>
-    <span class="plain-note">歷史試算非保證，未計手續費、稅負與滑價。</span>`;
-  }
+  renderDcaResult(assets, metrics.weights);
 
   const sheet = buildActionableOrderSheet(assets, metrics.weights, state.budget);
   $('order-sheet-table').innerHTML = `
