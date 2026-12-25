@@ -20,7 +20,7 @@ const state = {
   maxWeightCap: 0.4,
   holdings: PRESET_RECIPES[0].holdings.map((h) => ({ ...h })),
   userBackupHoldings: null,
-  activeTab: 'mod2',
+  activeTab: 'fit',
   selectedStressId: 'crisis2008',
   chartTicker: '2330.TW',
   riskFitAnswers: { ageBand: 'age46to55', horizon: 2, drawdownTolerance: 2, goal: 2 },
@@ -95,6 +95,12 @@ function initControls() {
 
   document.querySelectorAll('[data-flow-step]').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.flowStep));
+  });
+
+  $('btn-start-recipe').addEventListener('click', () => {
+    switchTab('mod2');
+    $('recipe-sandbox').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('asset-search').focus({ preventScroll: true });
   });
 
   $('asset-search').addEventListener('input', renderSearchDropdown);
@@ -694,6 +700,8 @@ function renderExecutionTab(assets, metrics, stress2008) {
         state.holdings = rec.holdings.map((h) => ({ ...h }));
         $('preset-select').value = rec.id;
         renderAll();
+        switchTab('mod2');
+        $('recipe-sandbox').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     });
   }

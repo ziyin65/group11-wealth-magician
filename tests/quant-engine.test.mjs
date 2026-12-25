@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 import { ASSETS, ASSET_MAP, PRESET_RECIPES, DEFAULT_RISK_FREE_RATE, PIPELINE_AUDIT, RETURN_DATES } from '../js/assets-data.js';
 import { buildTechnicalSeries, buildPriceIndex, computeKd, computeMacd } from '../js/technical-indicators.js';
@@ -253,4 +254,19 @@ test('Expanded Taiwan assets have full common sample and crisis handling', () =>
   }
   const stress = runAllStressTests([ASSET_MAP['2317.TW'], ASSET_MAP['2412.TW']], [50, 50], 1000000);
   assert.ok(stress.every((r) => r.available && Number.isFinite(r.portfolioMaxDrawdown)));
+});
+
+
+test('UI flow starts with age RiskFit and keeps order sheet last without duplicate test', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const tabOrder = [...html.matchAll(/class="tab-btn[^"]*" data-tab="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(tabOrder, ['fit', 'mod2', 'mod3', 'mod4', 'chart', 'exec']);
+  assert.ok(html.includes('data-tab="fit" role="tab" aria-selected="true"'));
+  assert.equal((html.match(/id="rf-age"/g) || []).length, 1);
+  assert.ok(html.indexOf('id="tab-fit"') < html.indexOf('id="tab-mod2"'));
+  assert.ok(html.indexOf('id="rf-age"') < html.indexOf('id="tab-exec"'));
+  assert.ok(html.includes('依適配結果開始調配方'));
+  const execPanel = html.slice(html.indexOf('id="tab-exec"'));
+  assert.ok(!execPanel.includes('id="rf-age"'));
+  assert.ok(execPanel.includes('步驟 6｜進場下單清單'));
 });
