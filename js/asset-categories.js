@@ -1,4 +1,4 @@
-// 步驟 2 分類篩選：一檔可同時屬於多個分類（例如輝達＝科技/半導體＋美股）。
+// 配方工作區分類篩選：一檔可同時屬於多個分類（例如輝達＝科技/半導體＋美股）。
 export const ASSET_CATEGORIES = [
   { id: 'all', label: '全部', tickers: null },
   { id: 'tw-market-etf', label: '台股大盤ETF', tickers: ['0050.TW', '006208.TW'] },

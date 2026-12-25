@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>理財魔術師：我的投資配方算算看</title>
   <meta name="description" content="專為散戶打造的量化投資沙盒：先測年齡與風險適配，再自由調配台美股與 ETF 配方、相關性體檢、黃金比例最佳化、真實歷史區間回測與下單股數試算。" />
-  <link rel="stylesheet" href="./styles.css?v=20261225-sidebar1" />
+  <link rel="stylesheet" href="./styles.css?v=20261225-recipe-top1" />
 </head>
 <body>
   <header class="app-header">
@@ -38,7 +38,7 @@
       <span class="flow-label">快速體驗：</span>
       <button type="button" class="flow-step-btn" data-flow-step="fit">① 先測適配度</button>
       <span class="flow-arrow">→</span>
-      <button type="button" class="flow-step-btn" data-flow-step="mod2">② 調配配方與體檢</button>
+      <button type="button" class="flow-step-btn" data-flow-step="mod2">② 風險與連動體檢</button>
       <span class="flow-arrow">→</span>
       <button type="button" class="flow-step-btn" data-flow-step="mod3">③ 尋找黃金比例</button>
       <span class="flow-arrow">→</span>
@@ -80,9 +80,57 @@
     </div>
     </aside>
 
-    <!-- 右欄：上方 C 分頁/適配，下方 A 調配配方 -->
+    <!-- 右欄：上方 A 調配配方固定工作區，下方 C 步驟區 -->
     <div class="main-column">
-    <!-- C 部分：分頁列與步驟面板（右欄上方） -->
+    <!-- A 部分：調配配方固定工作區（右欄上方，不算步驟） -->
+    <section id="recipe-sandbox" class="card sandbox-panel" aria-labelledby="mod1-heading">
+      <div class="panel-header">
+        <div>
+          <h2 id="mod1-heading">調配我的投資配方</h2>
+          <p class="section-hint" style="margin:2px 0 0">依步驟 1 的適配結果，自由搜尋台美股與 ETF，拖曳滑桿即時試算</p>
+        </div>
+        <div id="weight-sum-badge" class="weight-badge">總權重 100%</div>
+      </div>
+
+      <div class="category-filter" aria-label="依分類篩選標的">
+        <span class="category-filter-label">依分類找標的：</span>
+        <div id="category-chips" class="category-chips" role="group" aria-label="標的分類"></div>
+      </div>
+
+      <div class="search-box-wrap">
+        <label for="asset-search" class="sr-only">搜尋台美股或 ETF</label>
+        <input id="asset-search" type="search" placeholder="搜尋：台積電、0050、NVDA、鴻海" aria-describedby="search-hint" autocomplete="off" />
+        <div id="search-results" class="search-dropdown hidden" role="listbox"></div>
+        <p id="search-hint" class="plain-note">點搜尋框就展開全部標的，也可先點分類或輸入名稱／代號篩選；已加入的標的會標示「已在配方中」。</p>
+        <p id="fit-applied-note" class="plain-note hidden"></p>
+      </div>
+
+      <div class="quick-add-row" id="quick-add-chips"></div>
+      <div id="holdings-list" class="holdings-list"></div>
+
+      <div class="sandbox-actions">
+        <button id="btn-normalize" type="button" class="btn btn-secondary">自動湊滿 100%</button>
+        <button id="btn-equal" type="button" class="btn btn-secondary">平均分配</button>
+        <button id="btn-reset" type="button" class="btn btn-ghost">恢復預設</button>
+      </div>
+
+      <div class="allocation-visual">
+        <div id="donut-chart-wrap" class="donut-wrap"></div>
+        <div id="sector-legend" class="sector-legend"></div>
+      </div>
+
+      <div class="saved-recipes-box">
+        <div class="saved-header">
+          <h3>儲存我的專屬配方</h3>
+        </div>
+        <div class="save-form">
+          <input id="recipe-name-input" type="text" placeholder="替配方取個名字，例如：退休現金流" maxlength="32" />
+          <button id="btn-save-recipe" type="button" class="btn btn-primary">儲存</button>
+        </div>
+        <ul id="saved-recipes-list" class="saved-list"></ul>
+      </div>
+    </section>
+    <!-- C 部分：分頁列與步驟面板（右欄下方） -->
     <section class="analysis-column">
       <div class="tab-bar" role="tablist">
         <button type="button" class="tab-btn active" data-tab="fit" role="tab" aria-selected="true">🧭 ① 先測適配度</button>
@@ -98,7 +146,7 @@
         <div class="panel-header">
           <div>
             <h2>步驟 1｜先測適配度，再調配方</h2>
-            <p class="section-hint" style="margin:4px 0 0">先用年齡與 30 秒小測驗確認自己是保守、穩健還是積極型，以及股票比例粗估，再依結果調配下方配方。</p>
+            <p class="section-hint" style="margin:4px 0 0">先用年齡與 30 秒小測驗確認自己是保守、穩健還是積極型，以及股票比例粗估，再依結果調配上方固定工作區的配方。</p>
           </div>
         </div>
         <div class="riskfit-box">
@@ -314,54 +362,6 @@
         </div>
       </div>
     </section>
-    <!-- A 部分：步驟 2 調配配方（右欄下方） -->
-    <section id="recipe-sandbox" class="card sandbox-panel" aria-labelledby="mod1-heading">
-      <div class="panel-header">
-        <div>
-          <h2 id="mod1-heading">步驟 2｜調配我的投資配方</h2>
-          <p class="section-hint" style="margin:2px 0 0">依步驟 1 的適配結果，自由搜尋台美股與 ETF，拖曳滑桿即時試算</p>
-        </div>
-        <div id="weight-sum-badge" class="weight-badge">總權重 100%</div>
-      </div>
-
-      <div class="category-filter" aria-label="依分類篩選標的">
-        <span class="category-filter-label">依分類找標的：</span>
-        <div id="category-chips" class="category-chips" role="group" aria-label="標的分類"></div>
-      </div>
-
-      <div class="search-box-wrap">
-        <label for="asset-search" class="sr-only">搜尋台美股或 ETF</label>
-        <input id="asset-search" type="search" placeholder="搜尋：台積電、0050、NVDA、鴻海" aria-describedby="search-hint" autocomplete="off" />
-        <div id="search-results" class="search-dropdown hidden" role="listbox"></div>
-        <p id="search-hint" class="plain-note">點搜尋框就展開全部標的，也可先點分類或輸入名稱／代號篩選；已加入的標的會標示「已在配方中」。</p>
-        <p id="fit-applied-note" class="plain-note hidden"></p>
-      </div>
-
-      <div class="quick-add-row" id="quick-add-chips"></div>
-      <div id="holdings-list" class="holdings-list"></div>
-
-      <div class="sandbox-actions">
-        <button id="btn-normalize" type="button" class="btn btn-secondary">自動湊滿 100%</button>
-        <button id="btn-equal" type="button" class="btn btn-secondary">平均分配</button>
-        <button id="btn-reset" type="button" class="btn btn-ghost">恢復預設</button>
-      </div>
-
-      <div class="allocation-visual">
-        <div id="donut-chart-wrap" class="donut-wrap"></div>
-        <div id="sector-legend" class="sector-legend"></div>
-      </div>
-
-      <div class="saved-recipes-box">
-        <div class="saved-header">
-          <h3>儲存我的專屬配方</h3>
-        </div>
-        <div class="save-form">
-          <input id="recipe-name-input" type="text" placeholder="替配方取個名字，例如：退休現金流" maxlength="32" />
-          <button id="btn-save-recipe" type="button" class="btn btn-primary">儲存</button>
-        </div>
-        <ul id="saved-recipes-list" class="saved-list"></ul>
-      </div>
-    </section>
     </div>
   </main>
 
@@ -369,6 +369,6 @@
     投資一定有風險。主樣本資料期間 2020-08～2026-11，危機區間回測採用真實歷史月頻資料；月頻資料無法呈現月內回撤、未計交易成本與稅負，歷史績效不代表未來表現。本工具僅供學術研究與量化教育試算，不構成任何證券或 ETF 之買賣建議。
   </footer>
 
-  <script type="module" src="./js/app.js?v=20261225-sidebar1"></script>
+  <script type="module" src="./js/app.js?v=20261225-recipe-top1"></script>
 </body>
 </html>
