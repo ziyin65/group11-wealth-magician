@@ -25,6 +25,8 @@ import {
   buildActionableOrderSheet,
   formatDesensitizedShareSummary,
   computeBusinessModelFinOps,
+  buildAgeFitTemplate,
+  computeDollarCostAveraging,
 } from '../js/workflow-business.js';
 
 test('Real monthly dataset & Python ETL audit are loaded and positive-definite', () => {
@@ -269,4 +271,44 @@ test('UI flow starts with age RiskFit and keeps order sheet last without duplica
   const execPanel = html.slice(html.indexOf('id="tab-exec"'));
   assert.ok(!execPanel.includes('id="rf-age"'));
   assert.ok(execPanel.includes('步驟 6｜進場下單清單'));
+});
+
+
+test('Age-fit template applies suggested equity and DCA historical math is exact', () => {
+  const youngGrowth = evaluateRiskFit({ ageBand: 'age18to35', horizon: 3, drawdownTolerance: 3, goal: 3 }, 0.2, -0.3);
+  const t80 = buildAgeFitTemplate(youngGrowth);
+  assert.equal(t80.equityPct, 80);
+  assert.equal(t80.holdings.reduce((sum, h) => sum + h.weight, 0), 100);
+  assert.equal(t80.holdings.filter((h) => ['0050.TW','SPY','00878.TW'].includes(h.ticker)).reduce((sum, h) => sum + h.weight, 0), 80);
+  const senior = evaluateRiskFit({ ageBand: 'age65plus', horizon: 3, drawdownTolerance: 3, goal: 3 }, 0.2, -0.3);
+  assert.equal(buildAgeFitTemplate(senior).equityPct, 40);
+
+  const fake = [{ monthlyReturns: [0.1, -0.1] }, { monthlyReturns: [0, 0] }];
+  const dca = computeDollarCostAveraging(fake, [100, 0], 1000);
+  assert.equal(dca.months, 2);
+  assert.equal(dca.totalInvested, 2000);
+  // (1000*1.1 + 1000)*0.9 = 1890
+  assert.ok(Math.abs(dca.finalValue - 1890) < 1e-9);
+  assert.ok(Math.abs(dca.profit + 110) < 1e-9);
+});
+
+test('Usability copy: search existing, plain notes, DCA, tabs and consistent explanations', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  assert.ok(app.includes('已在配方中'));
+  assert.ok(!app.includes("addEventListener('focus', renderSearchDropdown)"));
+  assert.ok(app.includes("if (!q)"));
+  assert.ok(css.includes('grid-template-columns:repeat(6,minmax(0,1fr))'));
+  assert.ok(html.includes('fit-first'));
+  for (const phrase of ['平均一年大概賺多少','漲跌起伏多大','冒的風險值不值得','最大回撤（MDD）白話','相關係數白話','KD 白話','MACD 白話','最佳化白話','定期定額歷史試算','歷史試算非保證']) {
+    assert.ok(html.includes(phrase), phrase);
+  }
+  assert.ok(html.includes('id="dca-monthly-input"'));
+  assert.ok(app.includes('尚未上市或資料不足'));
+  // 2020-like buffer: portfolio -11.5% vs market -19.2% must not say 相近
+  const scenario = { id:'mock2020', name:'Mock 2020', period:'2020/01 – 2020/02', dates:['2020-01','2020-02'], labels:['20/01','20/02'], description:'x', monthlyReturns:{ '0050.TW':[-0.192,0], SPY:[-0.192,0], '2330.TW':[-0.115,0] } };
+  const res = simulateScenario(scenario, [ASSET_MAP['2330.TW']], [100], 1000000);
+  assert.ok(res.riskExplanation.includes('少跌約 7.7 個百分點'));
+  assert.ok(!res.riskExplanation.includes('相近'));
 });

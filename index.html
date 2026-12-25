@@ -26,7 +26,7 @@
         </label>
         <label class="control-group" for="preset-select">
           <span class="control-label">熱門配方範本</span>
-          <select id="preset-select" class="select-input"></select>
+          <select id="preset-select" name="preset-select" class="select-input"></select>
         </label>
         <button id="btn-privacy-toggle" type="button" class="btn btn-ghost" style="align-self:flex-end" aria-pressed="false">
           👁 隱藏金額
@@ -53,7 +53,7 @@
   <div role="note" class="compliance-note">
     <strong>資料與合規說明：</strong>主樣本歷史月報酬期間 2020-08～2026-11（Yahoo Finance 月頻調整後價格，美股以月末匯率換算新台幣）；參考價與匯率為 2026-11-30，非即時報價。危機區間採用真實歷史月頻資料回測，月頻資料無法呈現月內回撤、未計交易成本與稅負，歷史績效不代表未來表現。本工具僅供學術研究與教育試算，不構成投資建議。
   </div>
-  <main class="workspace-grid">
+  <main id="workspace-grid" class="workspace-grid fit-first">
     <!-- 左欄：調配我的投資配方 -->
     <section id="recipe-sandbox" class="card sandbox-panel" aria-labelledby="mod1-heading">
       <div class="panel-header">
@@ -66,8 +66,10 @@
 
       <div class="search-box-wrap">
         <label for="asset-search" class="sr-only">搜尋台美股或 ETF</label>
-        <input id="asset-search" type="search" placeholder="搜尋台股、美股或熱門 ETF (如 台積電、0050、NVDA、美債、黃金)..." autocomplete="off" />
+        <input id="asset-search" type="search" placeholder="搜尋：台積電、0050、NVDA、鴻海" aria-describedby="search-hint" autocomplete="off" />
         <div id="search-results" class="search-dropdown hidden" role="listbox"></div>
+        <p id="search-hint" class="plain-note">輸入名稱或代號後才會出現選項；已加入的標的會標示「已在配方中」。</p>
+        <p id="fit-applied-note" class="plain-note hidden"></p>
       </div>
 
       <div class="quick-add-row" id="quick-add-chips"></div>
@@ -100,22 +102,22 @@
     <section class="analysis-column">
       <div class="kpi-strip" aria-label="投資配方即時試算指標">
         <div class="kpi-card">
-          <span class="kpi-label">樣本算術年化報酬</span>
+          <span class="kpi-label">樣本算術年化報酬</span><span class="plain-note">白話：平均一年大概賺多少，不是保證</span>
           <strong id="kpi-return" class="kpi-value positive">--</strong>
           <span id="kpi-ret-money" class="kpi-sub">約 -- / 年</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">組合年化波動</span>
+          <span class="kpi-label">組合年化波動</span><span class="plain-note">白話：漲跌起伏多大，越大越刺激</span>
           <strong id="kpi-vol" class="kpi-value">--</strong>
           <span id="kpi-vol-tag" class="kpi-sub">--</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">投資性價比 (夏普值)</span>
+          <span class="kpi-label">投資性價比 (Sharpe 夏普值)</span><span class="plain-note">白話：冒的風險值不值得，越高越划算</span>
           <strong id="kpi-sharpe" class="kpi-value">--</strong>
           <span id="kpi-sharpe-tag" class="kpi-sub">--</span>
         </div>
         <div class="kpi-card">
-          <span class="kpi-label">分散健康度</span>
+          <span class="kpi-label">分散健康度</span><span class="plain-note">白話：是不是表面分散、實際一起跌</span>
           <strong id="kpi-risk-status" class="kpi-value">--</strong>
           <span id="kpi-risk-sub" class="kpi-sub">相關性即時掃描</span>
         </div>
@@ -143,7 +145,7 @@
           <div class="riskfit-questions">
             <label class="rf-q">
               <span>1. 您的年齡區間（分段參考投資型保險風險屬性評估問卷）</span>
-              <select id="rf-age" class="select-input">
+              <select id="rf-age" name="rf-age" class="select-input">
                 <option value="age18to35">18～35 歲（離退休還久）</option>
                 <option value="age36to45">36～45 歲（累積資產中）</option>
                 <option value="age46to55" selected>46～55 歲（接近退休規劃）</option>
@@ -153,7 +155,7 @@
             </label>
             <label class="rf-q">
               <span>2. 預計投資期間</span>
-              <select id="rf-horizon" class="select-input">
+              <select id="rf-horizon" name="rf-horizon" class="select-input">
                 <option value="1">1–3 年（短期資金）</option>
                 <option value="2" selected>3–7 年（中期累積）</option>
                 <option value="3">7 年以上（長期複利）</option>
@@ -161,7 +163,7 @@
             </label>
             <label class="rf-q">
               <span>3. 可容忍的最大帳面回撤</span>
-              <select id="rf-dd" class="select-input">
+              <select id="rf-dd" name="rf-dd" class="select-input">
                 <option value="1">-15% 以內（睡得著優先）</option>
                 <option value="2" selected>-30% 以內（可接受合理波動）</option>
                 <option value="3">-45% 以上（逢低加碼不恐慌）</option>
@@ -169,7 +171,7 @@
             </label>
             <label class="rf-q">
               <span>4. 主要理財目標</span>
-              <select id="rf-goal" class="select-input">
+              <select id="rf-goal" name="rf-goal" class="select-input">
                 <option value="1">保本與穩定配息</option>
                 <option value="2" selected>穩健打敗大盤波動</option>
                 <option value="3">追求長期最大成長</option>
@@ -195,7 +197,7 @@
         <div class="mod2-grid">
           <div class="matrix-section">
             <h3>持股連動熱度表 (相關係數)</h3>
-            <p class="section-hint">數值越接近 +1.00 代表同漲同跌；負值代表具備避險互補效果。</p>
+            <p class="section-hint">相關係數白話：越接近 +1 越像同一檔、一起漲跌；接近 0 較不連動；負值代表有避險互補效果。</p>
             <div id="corr-matrix-wrap" class="table-scroll"></div>
           </div>
           <div class="sector-section">
@@ -211,7 +213,7 @@
         <div class="panel-header">
           <div>
             <h2>步驟 3｜一鍵尋找投資黃金比例</h2>
-            <p class="section-hint" style="margin:4px 0 0">找出「相同風險下報酬最高」或「波動更穩健」的權重配比。</p>
+            <p class="section-hint" style="margin:4px 0 0">最佳化白話：在單檔上限內，找報酬與風險較平衡的配比；不是預測哪檔會漲。</p>
           </div>
           <div class="opt-actions">
             <button id="btn-apply-sharpe" type="button" class="btn btn-primary">✨ 一鍵套用黃金配比</button>
@@ -259,7 +261,7 @@
         <div class="panel-header">
           <div>
             <h2>步驟 4｜真實歷史區間回測（固定權重、每月再平衡）</h2>
-            <p class="section-hint" style="margin:4px 0 0">使用 Yahoo Finance 真實歷史月頻調整後價格（換算新台幣）回測三大股災區間；月頻資料無法呈現月內回撤、未計交易成本與稅負，歷史績效不代表未來表現。</p>
+            <p class="section-hint" style="margin:4px 0 0">使用 Yahoo Finance 真實歷史月頻調整後價格（換算新台幣）回測三大股災區間；最大回撤（MDD）白話：最慘時從高點跌多少。月頻資料無法呈現月內回撤、未計交易成本與稅負，歷史績效不代表未來表現。</p>
           </div>
         </div>
         <div id="stress-cards-grid" class="stress-cards-grid"></div>
@@ -286,19 +288,19 @@
           </div>
           <label class="control-group" for="chart-asset-select">
             <span class="control-label">選擇標的</span>
-            <select id="chart-asset-select" class="select-input"></select>
+            <select id="chart-asset-select" name="chart-asset-select" class="select-input"></select>
           </label>
         </div>
         <div id="chart-summary" class="order-summary-strip" style="margin:0 0 10px"></div>
         <h3>價格走勢（調整後價格指數）</h3>
         <div id="price-chart-wrap" class="svg-chart-box"></div>
-        <h3>KD 指標（月頻估算）</h3>
+        <h3>KD 指標（月頻估算）</h3><p class="plain-note">KD 白話：看短期趨勢強弱，K 線在 80 以上偏熱、20 以下偏冷，不是買賣保證。</p>
         <div class="chart-legend">
           <span class="legend-item"><i class="dot" style="background:#0b4a9f"></i>K 值</span>
           <span class="legend-item"><i class="dot" style="background:#f59e0b"></i>D 值</span>
         </div>
         <div id="kd-chart-wrap" class="svg-chart-box"></div>
-        <h3>MACD 指標（月頻）</h3>
+        <h3>MACD 指標（月頻）</h3><p class="plain-note">MACD 白話：看中短期趨勢方向，DIF 在 MACD 線上方通常代表趨勢較強，不是買賣保證。</p>
         <div class="chart-legend">
           <span class="legend-item"><i class="dot" style="background:#0b4a9f"></i>DIF</span>
           <span class="legend-item"><i class="dot" style="background:#dc2626"></i>MACD 線</span>
@@ -314,6 +316,19 @@
             <h2>步驟 6｜進場下單清單</h2>
             <p class="section-hint" style="margin:4px 0 0">依步驟 1 的適配結果與目前配方，直接換算台股張數／零股與美股股數。</p>
           </div>
+        </div>
+        <div class="dca-box">
+          <div class="frontier-header">
+            <div>
+              <h3>定期定額歷史試算</h3>
+              <p class="plain-note">每月投入固定金額，依目前配方與 2020-08～2026-11 歷史月報酬試算。歷史試算非保證，未計手續費、稅負與滑價。</p>
+            </div>
+            <label class="control-group" for="dca-monthly-input">
+              <span class="control-label">每月投入 (NT$)</span>
+              <input id="dca-monthly-input" name="dca-monthly-input" type="number" min="1000" step="1000" value="5000" class="num-input" />
+            </label>
+          </div>
+          <div id="dca-result" class="order-summary-strip"></div>
         </div>
         <div class="order-sheet-box">
           <div class="frontier-header">

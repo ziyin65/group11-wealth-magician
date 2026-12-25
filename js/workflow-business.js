@@ -143,7 +143,7 @@ export function formatDesensitizedShareSummary(assets, weights, metrics, stress2
   const stressLine =
     stress2008 && stress2008.available
       ? `真實歷史區間回測 (${stress2008.scenario.period})：組合最大回撤 ${(stress2008.portfolioMaxDrawdown * 100).toFixed(1)}%（基準 0050+SPY ${(stress2008.marketMaxDrawdown * 100).toFixed(1)}%）`
-      : '真實歷史區間回測 (2008 金融海嘯)：所選標的於該期間皆尚未上市，無法回測';
+      : '真實歷史區間回測 (2008 金融海嘯)：所選標的於該期間皆尚未上市或資料不足，無法回測';
 
   const lines = [
     '【理財魔術師｜我的量化投資配方報告】',
@@ -189,5 +189,60 @@ export function computeBusinessModelFinOps({
     aiCostSavings: Math.max(0, traditionalLlmMonthlyCost - variableComputeCost),
     netProfit, grossMargin, ltvTwd, ltvCacRatio, breakEvenPaidUsers,
     assumptions: { mau, proConversionPct, proPriceTwd, brokerConversionPct, brokerCpaTwd, cacTwd, retentionMonths },
+  };
+}
+
+/**
+ * 依年齡建議股票比例與 RiskFit 屬性，產生可直接套用的起始範本。
+ * 股票類以 0050/SPY/00878 分散，防禦類以 IEF/GLD 緩衝；僅為教育試算起點。
+ */
+export function buildAgeFitTemplate(riskFit) {
+  const ageEquity = riskFit?.ageBand?.suggestedEquityPct ?? 60;
+  const profileCap = { conservative: 50, balanced: 70, growth: 80 }[riskFit?.profile?.level] ?? 60;
+  const equityPct = Math.min(ageEquity, profileCap);
+  const templates = {
+    80: [['0050.TW',35],['SPY',25],['00878.TW',20],['IEF',15],['GLD',5]],
+    70: [['0050.TW',35],['SPY',20],['00878.TW',15],['IEF',20],['GLD',10]],
+    60: [['0050.TW',30],['SPY',15],['00878.TW',15],['IEF',25],['GLD',15]],
+    50: [['0050.TW',25],['SPY',10],['00878.TW',15],['IEF',35],['GLD',15]],
+    40: [['0050.TW',20],['SPY',5],['00878.TW',15],['IEF',45],['GLD',15]],
+  };
+  const key = [80,70,60,50,40].reduce((best, v) => Math.abs(v-equityPct)<Math.abs(best-equityPct)?v:best, 60);
+  const holdings = templates[key].map(([ticker, weight]) => ({ ticker, weight }));
+  return {
+    equityPct: key,
+    ageEquityPct: ageEquity,
+    profileCapPct: profileCap,
+    holdings,
+    note: `已依年齡粗估股票約 ${ageEquity}% 與「${riskFit?.profile?.label || '穩健成長型'}」屬性，套用股票類約 ${key}% 的起始範本（0050／SPY／00878 為股票類，IEF／GLD 為防禦緩衝）。這只是試算起點，可再自行調整，不是投資建議。`,
+  };
+}
+
+/**
+ * 定期定額歷史試算：每月初投入固定金額，依目前配方權重與歷史月報酬累積。
+ * 未計手續費、稅負與滑價；歷史試算不代表未來。
+ */
+export function computeDollarCostAveraging(assets, rawWeights, monthlyAmount = 5000) {
+  const weights = normalizeWeights(rawWeights);
+  const months = Math.min(...assets.map((a) => a.monthlyReturns?.length || 0));
+  const amount = Number.isFinite(monthlyAmount) && monthlyAmount > 0 ? monthlyAmount : 0;
+  let balance = 0;
+  const path = [];
+  for (let t = 0; t < months; t++) {
+    balance += amount;
+    const portRet = assets.reduce((sum, a, i) => sum + weights[i] * (a.monthlyReturns[t] || 0), 0);
+    balance *= 1 + portRet;
+    path.push(balance);
+  }
+  const totalInvested = amount * months;
+  const profit = balance - totalInvested;
+  return {
+    monthlyAmount: amount,
+    months,
+    totalInvested,
+    finalValue: balance,
+    profit,
+    totalReturnPct: totalInvested > 0 ? profit / totalInvested : 0,
+    path,
   };
 }

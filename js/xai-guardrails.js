@@ -73,7 +73,7 @@ export function generateXaiRationales(assets, currentWeights, optimizedWeights, 
         reasons.push(`單位風險歷史報酬較高 (樣本算術年化 ${(asset.expectedReturn * 100).toFixed(1)}% / 波動 ${(asset.volatility * 100).toFixed(1)}%)`);
       }
       if (ow >= effCap - 0.005 && effCap < 0.99) {
-        reasons.push(`已觸發單一標的集中度安全閘門上限 (${Math.round(effCap * 100)}%)，AI 自動停止加碼以控管單點風險`);
+        reasons.push(`最佳化權重已達單一標的上限 ${Math.round(effCap * 100)}%（目前 ${Math.round(cw * 100)}%），因此不再往上增加，以控管單點風險`);
       }
     } else if (diff < -0.03) {
       if (attr.riskToCapitalRatio >= 1.25) {

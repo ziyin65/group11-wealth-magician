@@ -42,7 +42,7 @@ function buildNavPath(monthlyReturnsList, weights) {
 
 /**
  * 以真實歷史月報酬回測單一危機區間對投資組合的影響
- * - 若組合包含尚未上市之標的，自動排除並將剩餘已上市標的權重正規化至 100%
+ * - 若組合包含尚未上市或該區間資料不足之標的，自動排除並將剩餘標的權重正規化至 100%
  * - 若所有標的於該期間皆尚未上市，回傳 available: false 之友善狀態
  */
 export function simulateScenario(scenario, assets, rawWeights, investmentAmount = 1000000) {
@@ -73,7 +73,7 @@ export function simulateScenario(scenario, assets, rawWeights, investmentAmount 
     }
   }
 
-  // 所有選擇的標的於該區間皆尚未上市
+  // 所有選擇的標的於該區間皆尚未上市或資料不足
   if (includedAssets.length === 0) {
     return {
       scenario,
@@ -91,7 +91,7 @@ export function simulateScenario(scenario, assets, rawWeights, investmentAmount 
       effectiveWeights: {},
       riskLevel: 'unavailable',
       riskBadge: '無法回測',
-      riskExplanation: `您所選的標的全部於「${scenario.name}」（${scenario.period}）尚未上市，無法進行該區間的真實歷史回測。`,
+      riskExplanation: `您所選的標的全部於「${scenario.name}」（${scenario.period}）尚未上市或資料不足，無法進行該區間的真實歷史回測。`,
     };
   }
 
@@ -113,12 +113,16 @@ export function simulateScenario(scenario, assets, rawWeights, investmentAmount 
 
   let riskLevel = 'moderate';
   let riskBadge = '風險適中';
-  let riskExplanation = '您的配置在該次真實歷史回測中回撤與大盤基準（0050+SPY）相近，建議確認自身能否承受此波帳面波動。';
+  let riskExplanation = `您的配置回撤 ${(portfolioMaxDrawdown * 100).toFixed(1)}%，與基準（0050+SPY）${(marketMaxDrawdown * 100).toFixed(1)}% 相差不到 5 個百分點，建議確認自身能否承受此波帳面波動。`;
 
-  if (bufferVsMarket >= 0.1) {
+  if (bufferVsMarket >= 0.05) {
     riskLevel = 'protected';
-    riskBadge = '防護力優異';
-    riskExplanation = `抗跌效果顯著！相較基準（50% 0050 + 50% SPY）回撤 ${(marketMaxDrawdown * 100).toFixed(1)}%，您的組合僅回撤 ${(portfolioMaxDrawdown * 100).toFixed(1)}%。`;
+    riskBadge = bufferVsMarket >= 0.1 ? '防護力優異' : '較基準抗跌';
+    riskExplanation = `抗跌效果明顯：基準（50% 0050 + 50% SPY）回撤 ${(marketMaxDrawdown * 100).toFixed(1)}%，您的組合回撤 ${(portfolioMaxDrawdown * 100).toFixed(1)}%，少跌約 ${(bufferVsMarket * 100).toFixed(1)} 個百分點。`;
+  } else if (bufferVsMarket <= -0.05) {
+    riskLevel = portfolioMaxDrawdown <= -0.45 ? 'severe' : 'moderate';
+    riskBadge = portfolioMaxDrawdown <= -0.45 ? '劇烈回撤警示' : '跌幅深於基準';
+    riskExplanation = `您的組合回撤 ${(portfolioMaxDrawdown * 100).toFixed(1)}%，比基準 ${(marketMaxDrawdown * 100).toFixed(1)}% 多跌約 ${Math.abs(bufferVsMarket * 100).toFixed(1)} 個百分點（約損失 NT$ ${estimatedLossAmount.toLocaleString()}），建議加入債券或黃金降低尾部風險。`;
   } else if (portfolioMaxDrawdown <= -0.45) {
     riskLevel = 'severe';
     riskBadge = '劇烈回撤警示';

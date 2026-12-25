@@ -9,6 +9,8 @@ import {
   buildActionableOrderSheet,
   formatOrderSheetCsv,
   formatDesensitizedShareSummary,
+  buildAgeFitTemplate,
+  computeDollarCostAveraging,
 } from './workflow-business.js';
 
 const PALETTE = ['#0b4a9f', '#10b981', '#f59e0b', '#6366f1', '#ec4899', '#14b8a6', '#8b5cf6', '#f97316'];
@@ -25,6 +27,7 @@ const state = {
   chartTicker: '2330.TW',
   riskFitAnswers: { ageBand: 'age46to55', horizon: 2, drawdownTolerance: 2, goal: 2 },
   savedRecipes: loadJson(STORAGE_KEY, []),
+  dcaMonthly: 5000,
 };
 
 function loadJson(key, fallback) {
@@ -50,6 +53,8 @@ const fmtMoney = (v) => (state.privacyMode ? 'NT$ ***,***' : `NT$ ${Math.round(v
 
 function switchTab(tabId) {
   state.activeTab = tabId;
+  $('workspace-grid')?.classList.toggle('fit-first', tabId === 'fit');
+  $('search-results')?.classList.add('hidden');
   document.querySelectorAll('.tab-btn').forEach((b) => {
     const isActive = b.dataset.tab === tabId;
     b.classList.toggle('active', isActive);
@@ -98,14 +103,25 @@ function initControls() {
   });
 
   $('btn-start-recipe').addEventListener('click', () => {
+    const assets = state.holdings.map((h) => ASSET_MAP[h.ticker]);
+    const metrics = computePortfolioMetrics(assets, state.holdings.map((h) => h.weight), DEFAULT_RISK_FREE_RATE);
+    const stress2008 = runAllStressTests(assets, state.holdings.map((h) => h.weight), state.budget).find((r) => r.scenario.id === 'crisis2008');
+    const rf = evaluateRiskFit(state.riskFitAnswers, metrics.volatility, stress2008?.available ? stress2008.portfolioMaxDrawdown : null);
+    const template = buildAgeFitTemplate(rf);
+    if (!state.userBackupHoldings) state.userBackupHoldings = state.holdings.map((h) => ({ ...h }));
+    state.holdings = template.holdings.map((h) => ({ ...h }));
+    renderAll();
+    const note = $('fit-applied-note');
+    if (note) { note.textContent = template.note; note.classList.remove('hidden'); }
     switchTab('mod2');
     $('recipe-sandbox').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    $('asset-search').focus({ preventScroll: true });
   });
 
   $('asset-search').addEventListener('input', renderSearchDropdown);
-  $('asset-search').addEventListener('focus', renderSearchDropdown);
-  document.addEventListener('click', (e) => {
+  $('asset-search').addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') $('search-results').classList.add('hidden');
+  });
+  document.addEventListener('pointerdown', (e) => {
     if (!e.target.closest('.search-box-wrap')) $('search-results').classList.add('hidden');
   });
 
@@ -152,9 +168,16 @@ function initControls() {
     $('chart-asset-select').appendChild(opt);
   });
   $('chart-asset-select').value = state.chartTicker;
+  $('chart-asset-select').addEventListener('input', (e) => { state.chartTicker = e.target.value; renderChartTab(); });
   $('chart-asset-select').addEventListener('change', (e) => {
     state.chartTicker = e.target.value;
     renderChartTab();
+  });
+
+  $('dca-monthly-input')?.addEventListener('input', (e) => {
+    const v = Number(e.target.value);
+    state.dcaMonthly = Number.isFinite(v) && v >= 0 ? v : 5000;
+    renderAnalysisOnly();
   });
 
   $('cap-slider').addEventListener('input', (e) => {
@@ -164,7 +187,7 @@ function initControls() {
   });
 
   ['rf-age', 'rf-horizon', 'rf-dd', 'rf-goal'].forEach((id) => {
-    $(id).addEventListener('change', () => {
+    const onRiskFitChange = () => {
       state.riskFitAnswers = {
         ageBand: $('rf-age').value,
         horizon: Number($('rf-horizon').value),
@@ -172,43 +195,51 @@ function initControls() {
         goal: Number($('rf-goal').value),
       };
       renderAnalysisOnly();
-    });
+    };
+    $(id).addEventListener('change', onRiskFitChange);
+    $(id).addEventListener('input', onRiskFitChange);
   });
 }
 
 function renderSearchDropdown() {
   const q = $('asset-search').value.trim().toLowerCase();
+  const box = $('search-results');
+  if (!q) {
+    box.innerHTML = '';
+    box.classList.add('hidden');
+    return;
+  }
   const existing = new Set(state.holdings.map((h) => h.ticker));
   const matches = ASSETS.filter(
     (a) =>
-      !existing.has(a.ticker) &&
-      (q === '' ||
-        a.ticker.toLowerCase().includes(q) ||
-        a.name.toLowerCase().includes(q) ||
-        a.sector.toLowerCase().includes(q) ||
-        a.assetClass.toLowerCase().includes(q))
-  );
-  const box = $('search-results');
+      a.ticker.toLowerCase().includes(q) ||
+      a.shortName.toLowerCase().includes(q) ||
+      a.name.toLowerCase().includes(q) ||
+      a.sector.toLowerCase().includes(q) ||
+      a.assetClass.toLowerCase().includes(q)
+  ).slice(0, 12);
   box.innerHTML =
     matches.length === 0
-      ? '<div class="search-item"><span class="search-item-meta">沒有符合且尚未加入的標的</span></div>'
+      ? '<div class="search-item search-item-disabled"><span class="search-item-meta">找不到符合的標的，請換名稱或代號試試</span></div>'
       : matches
-          .map(
-            (a) => `
-      <div class="search-item" data-ticker="${a.ticker}">
+          .map((a) => {
+            const inRecipe = existing.has(a.ticker);
+            return `
+      <div class="search-item ${inRecipe ? 'search-item-disabled' : ''}" ${inRecipe ? 'aria-disabled="true"' : `data-ticker="${a.ticker}" role="option"`}>
         <div class="search-item-main">
           <span class="search-item-title">${a.shortName} (${a.ticker})</span>
           <span class="search-item-meta">${a.assetClass} · ${a.sector}</span>
         </div>
-        <span class="search-item-meta">樣本年化 ${fmtPct(a.expectedReturn)}</span>
-      </div>`
-          )
+        <span class="search-item-meta">${inRecipe ? '已在配方中' : `樣本年化 ${fmtPct(a.expectedReturn)}`}</span>
+      </div>`;
+          })
           .join('');
   box.querySelectorAll('.search-item[data-ticker]').forEach((item) => {
     item.addEventListener('click', () => {
       state.holdings.push({ ticker: item.dataset.ticker, weight: 10 });
       state.userBackupHoldings = null;
       $('asset-search').value = '';
+      box.innerHTML = '';
       box.classList.add('hidden');
       renderAll();
     });
@@ -544,7 +575,7 @@ function renderModule4(stressResults) {
       <div class="stress-period">真實回測區間：${res.scenario.period}</div>
       <div class="stress-dd-row"><span>基準 (0050+SPY) 回撤</span><strong>${fmtPct(res.marketMaxDrawdown)}</strong></div>
       <div class="stress-dd-row"><span>🛡 我的配方真實回撤</span><strong style="color:#0b4a9f">${res.available ? fmtPct(res.portfolioMaxDrawdown) : '無法回測'}</strong></div>
-      <div class="stress-dd-row" style="font-size:12px;color:#5a6a85;margin-top:6px;"><span>${res.available ? '回測最大縮水' : '原因'}</span><span>${res.available ? fmtMoney(res.estimatedLossAmount) : '所選標的皆未上市'}</span></div>
+      <div class="stress-dd-row" style="font-size:12px;color:#5a6a85;margin-top:6px;"><span>${res.available ? '回測最大縮水' : '原因'}</span><span>${res.available ? fmtMoney(res.estimatedLossAmount) : '所選標的皆未上市或資料不足'}</span></div>
     </button>`
     )
     .join('');
@@ -565,12 +596,12 @@ function renderModule4(stressResults) {
   if (noticeEl) {
     if (!active.available) {
       noticeEl.className = 'alert-box alert-medium';
-      noticeEl.textContent = `⚠ 您所選擇的所有標的於「${active.scenario.name}」（${active.scenario.period}）尚未上市，無法進行真實歷史回測。`;
+      noticeEl.textContent = `⚠ 您所選擇的所有標的於「${active.scenario.name}」（${active.scenario.period}）尚未上市或資料不足，無法進行真實歷史回測。`;
       noticeEl.classList.remove('hidden');
     } else if (active.excludedTickers && active.excludedTickers.length > 0) {
       const names = active.excludedTickers.map((t) => `${ASSET_MAP[t]?.shortName || t} (${t})`).join('、');
       noticeEl.className = 'alert-box alert-medium';
-      noticeEl.textContent = `ℹ 已自動排除該期間尚未上市之標的（${names}），並依剩餘標的權重重新調整為 100% 計算。`;
+      noticeEl.textContent = `ℹ 已自動排除該期間尚未上市或資料不足之標的（${names}），並依剩餘標的權重重新調整為 100% 計算。`;
       noticeEl.classList.remove('hidden');
     } else {
       noticeEl.classList.add('hidden');
@@ -580,7 +611,7 @@ function renderModule4(stressResults) {
   $('stress-explanation').textContent = `${active.scenario.description} ${active.riskExplanation}`;
 
   if (!active.available) {
-    $('stress-chart-wrap').innerHTML = `<div class="alert-box" style="text-align:center;padding:32px 16px;">該歷史區間（${active.scenario.period}）所有已選標的皆尚未上市，請選擇其他標的或切換至較近期的危機區間檢視。</div>`;
+    $('stress-chart-wrap').innerHTML = `<div class="alert-box" style="text-align:center;padding:32px 16px;">該歷史區間（${active.scenario.period}）所有已選標的皆尚未上市或資料不足，請選擇其他標的或切換至較近期的危機區間檢視。</div>`;
     return;
   }
 
@@ -599,9 +630,9 @@ function renderModule4(stressResults) {
     .filter((v) => v >= minY && v <= maxY)
     .map((v) => `<line x1="${pad.left}" y1="${sy(v)}" x2="${W - pad.right}" y2="${sy(v)}" stroke="#e2e8f0" stroke-dasharray="${v === 100 ? 'none' : '3 3'}" /><text x="${pad.left - 8}" y="${sy(v) + 4}" text-anchor="end" font-size="11" fill="#5a6a85">${v}</text>`)
     .join('');
-  const step = Math.max(1, Math.floor(len / 6));
-  const xLbl = xLabels
-    .map((l, i) => (i % step === 0 || i === len - 1 ? `<text x="${sx(i)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#5a6a85">${l}</text>` : ''))
+  const labelIdx = [...new Set([0, Math.floor((len - 1) / 4), Math.floor((len - 1) / 2), Math.floor((3 * (len - 1)) / 4), len - 1])];
+  const xLbl = labelIdx
+    .map((i) => `<text x="${sx(i)}" y="${H - 10}" text-anchor="${i === 0 ? 'start' : i === len - 1 ? 'end' : 'middle'}" font-size="11" fill="#5a6a85">${xLabels[i]}</text>`)
     .join('');
   $('stress-chart-wrap').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:460px;max-height:230px">${grid}${xLbl}<path d="${mD}" fill="none" stroke="#64748b" stroke-width="2.5" stroke-dasharray="5 4" /><path d="${pD}" fill="none" stroke="#0b4a9f" stroke-width="3" /></svg>`;
 }
@@ -626,9 +657,9 @@ function lineChartSvg(seriesList, dates, { height = 180, yMin = null, yMax = nul
     .filter((v) => v >= lo && v <= hi)
     .map((v) => `<line x1="${pad.left}" y1="${sy(v)}" x2="${W - pad.right}" y2="${sy(v)}" stroke="#cbd5e1" stroke-dasharray="5 4" />`)
     .join('');
-  const step = Math.max(1, Math.floor(n / 6));
-  const xLbl = dates
-    .map((d, i) => (i % step === 0 || i === n - 1 ? `<text x="${sx(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#5a6a85">${d.slice(2)}</text>` : ''))
+  const labelIdx = [...new Set([0, Math.floor((n - 1) / 4), Math.floor((n - 1) / 2), Math.floor((3 * (n - 1)) / 4), n - 1])];
+  const xLbl = labelIdx
+    .map((i) => `<text x="${sx(i)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'}" font-size="11" fill="#5a6a85">${dates[i].slice(2)}</text>`)
     .join('');
   const barSvg = bars
     ? bars
@@ -704,6 +735,18 @@ function renderExecutionTab(assets, metrics, stress2008) {
         $('recipe-sandbox').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     });
+  }
+
+  const dca = computeDollarCostAveraging(assets, metrics.weights, state.dcaMonthly);
+  const dcaEl = $('dca-result');
+  if (dcaEl) {
+    dcaEl.innerHTML = `
+    <span>每月投入：<strong>${fmtMoney(dca.monthlyAmount)}</strong></span>
+    <span>投入期數：<strong>${dca.months} 個月</strong></span>
+    <span>投入總額：<strong>${fmtMoney(dca.totalInvested)}</strong></span>
+    <span>歷史試算累積：<strong>${fmtMoney(dca.finalValue)}</strong></span>
+    <span>損益：<strong>${dca.profit >= 0 ? '+' : ''}${fmtMoney(dca.profit)}（${fmtPct(dca.totalReturnPct)}）</strong></span>
+    <span class="plain-note">歷史試算非保證，未計手續費、稅負與滑價。</span>`;
   }
 
   const sheet = buildActionableOrderSheet(assets, metrics.weights, state.budget);
