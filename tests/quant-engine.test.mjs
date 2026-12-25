@@ -300,13 +300,13 @@ test('Usability copy: search existing, plain notes, DCA, tabs and consistent exp
   assert.ok(!app.includes("addEventListener('focus', renderSearchDropdown)"));
   assert.ok(app.includes("if (!q)"));
   assert.ok(css.includes('grid-template-columns:repeat(6,minmax(0,1fr))'));
-  assert.ok(html.includes('fit-first'));
+  assert.ok(!html.includes('fit-first')); assert.ok(!app.includes('fit-first')); assert.ok(!css.includes('fit-first')); assert.ok(html.indexOf('id="recipe-sandbox"') < html.indexOf('class="analysis-column"')); assert.ok(html.indexOf('data-tab="fit"') < html.indexOf('data-tab="mod2"'));
   for (const phrase of ['平均一年大概賺多少','漲跌起伏多大','冒的風險值不值得','最大回撤（MDD）白話','相關係數白話','KD 白話','MACD 白話','最佳化白話','定期定額歷史試算','歷史試算非保證']) {
     assert.ok(html.includes(phrase), phrase);
   }
   assert.ok(html.includes('id="dca-monthly-input"'));
   assert.ok(html.includes('id="dca-result" class="dca-result"'));
-  assert.ok(html.includes('app.js?v=20261225-dca2'));
+  assert.ok(html.includes('app.js?v=20261225-layout3'));
   const appJs = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   assert.ok(appJs.includes('function renderDcaResult'));
   assert.ok(appJs.includes("addEventListener('change', onDcaInput)"));

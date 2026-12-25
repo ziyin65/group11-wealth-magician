@@ -11,7 +11,7 @@ import {
   formatDesensitizedShareSummary,
   buildAgeFitTemplate,
   computeDollarCostAveraging,
-} from './workflow-business.js?v=20261225-dca2';
+} from './workflow-business.js?v=20261225-layout3';
 
 const PALETTE = ['#0b4a9f', '#10b981', '#f59e0b', '#6366f1', '#ec4899', '#14b8a6', '#8b5cf6', '#f97316'];
 const STORAGE_KEY = 'wealth_magician_consumer_recipes_v1';
@@ -53,7 +53,6 @@ const fmtMoney = (v) => (state.privacyMode ? 'NT$ ***,***' : `NT$ ${Math.round(v
 
 function switchTab(tabId) {
   state.activeTab = tabId;
-  $('workspace-grid')?.classList.toggle('fit-first', tabId === 'fit');
   $('search-results')?.classList.add('hidden');
   document.querySelectorAll('.tab-btn').forEach((b) => {
     const isActive = b.dataset.tab === tabId;
