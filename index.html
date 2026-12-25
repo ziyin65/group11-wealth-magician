@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>理財魔術師：我的投資配方算算看</title>
   <meta name="description" content="專為散戶打造的量化投資沙盒：先測年齡與風險適配，再自由調配台美股與 ETF 配方、相關性體檢、黃金比例最佳化、真實歷史區間回測與下單股數試算。" />
-  <link rel="stylesheet" href="./styles.css?v=20261225-layout3" />
+  <link rel="stylesheet" href="./styles.css?v=20261225-category1" />
 </head>
 <body>
   <header class="app-header">
@@ -64,11 +64,16 @@
         <div id="weight-sum-badge" class="weight-badge">總權重 100%</div>
       </div>
 
+      <div class="category-filter" aria-label="依分類篩選標的">
+        <span class="category-filter-label">依分類找標的：</span>
+        <div id="category-chips" class="category-chips" role="group" aria-label="標的分類"></div>
+      </div>
+
       <div class="search-box-wrap">
         <label for="asset-search" class="sr-only">搜尋台美股或 ETF</label>
         <input id="asset-search" type="search" placeholder="搜尋：台積電、0050、NVDA、鴻海" aria-describedby="search-hint" autocomplete="off" />
         <div id="search-results" class="search-dropdown hidden" role="listbox"></div>
-        <p id="search-hint" class="plain-note">輸入名稱或代號後才會出現選項；已加入的標的會標示「已在配方中」。</p>
+        <p id="search-hint" class="plain-note">點搜尋框就展開全部標的，也可先點分類或輸入名稱／代號篩選；已加入的標的會標示「已在配方中」。</p>
         <p id="fit-applied-note" class="plain-note hidden"></p>
       </div>
 
@@ -359,6 +364,6 @@
     投資一定有風險。主樣本資料期間 2020-08～2026-11，危機區間回測採用真實歷史月頻資料；月頻資料無法呈現月內回撤、未計交易成本與稅負，歷史績效不代表未來表現。本工具僅供學術研究與量化教育試算，不構成任何證券或 ETF 之買賣建議。
   </footer>
 
-  <script type="module" src="./js/app.js?v=20261225-layout3"></script>
+  <script type="module" src="./js/app.js?v=20261225-category1"></script>
 </body>
 </html>

@@ -297,8 +297,8 @@ test('Usability copy: search existing, plain notes, DCA, tabs and consistent exp
   const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
   assert.ok(app.includes('已在配方中'));
-  assert.ok(!app.includes("addEventListener('focus', renderSearchDropdown)"));
-  assert.ok(app.includes("if (!q)"));
+  assert.ok(app.includes("addEventListener('focus', () => renderSearchDropdown(true))"));
+  assert.ok(app.includes("if (!q && !showCategoryList)"));
   assert.ok(css.includes('grid-template-columns:repeat(6,minmax(0,1fr))'));
   assert.ok(!html.includes('fit-first')); assert.ok(!app.includes('fit-first')); assert.ok(!css.includes('fit-first')); assert.ok(html.indexOf('id="recipe-sandbox"') < html.indexOf('class="analysis-column"')); assert.ok(html.indexOf('data-tab="fit"') < html.indexOf('data-tab="mod2"'));
   for (const phrase of ['平均一年大概賺多少','漲跌起伏多大','冒的風險值不值得','最大回撤（MDD）白話','相關係數白話','KD 白話','MACD 白話','最佳化白話','定期定額歷史試算','歷史試算非保證']) {
@@ -306,7 +306,7 @@ test('Usability copy: search existing, plain notes, DCA, tabs and consistent exp
   }
   assert.ok(html.includes('id="dca-monthly-input"'));
   assert.ok(html.includes('id="dca-result" class="dca-result"'));
-  assert.ok(html.includes('app.js?v=20261225-layout3'));
+  assert.ok(html.includes('app.js?v=20261225-category1'));
   const appJs = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   assert.ok(appJs.includes('function renderDcaResult'));
   assert.ok(appJs.includes("addEventListener('change', onDcaInput)"));
@@ -316,4 +316,29 @@ test('Usability copy: search existing, plain notes, DCA, tabs and consistent exp
   const res = simulateScenario(scenario, [ASSET_MAP['2330.TW']], [100], 1000000);
   assert.ok(res.riskExplanation.includes('少跌約 7.7 個百分點'));
   assert.ok(!res.riskExplanation.includes('相近'));
+});
+
+test('Category filter: every category has assets and dropdown expands on focus', async () => {
+  const { ASSET_CATEGORIES, assetsInCategory, categoryCounts } = await import('../js/asset-categories.js');
+  const counts = categoryCounts(ASSETS);
+  assert.deepEqual(ASSET_CATEGORIES.map((c) => c.label), ['全部','台股大盤ETF','高股息ETF','科技/半導體','金融股','傳產（塑化/鋼鐵）','電信','美股','債券','黃金避險']);
+  assert.equal(counts.all, 23);
+  assert.equal(counts['tw-market-etf'], 2);
+  assert.equal(counts['high-dividend-etf'], 3);
+  assert.equal(counts['tech-semiconductor'], 8);
+  assert.equal(counts.financial, 2);
+  assert.equal(counts.traditional, 2);
+  assert.equal(counts.telecom, 1);
+  assert.equal(counts['us-stocks'], 5);
+  assert.equal(counts.bonds, 3);
+  assert.equal(counts['gold-hedge'], 1);
+  const covered = new Set(ASSET_CATEGORIES.filter((c) => c.id !== 'all').flatMap((c) => assetsInCategory(ASSETS, c.id).map((a) => a.ticker)));
+  assert.equal(covered.size, 23);
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
+  assert.ok(html.includes('id="category-chips"'));
+  assert.ok(app.includes('renderCategoryChips'));
+  assert.ok(!app.includes('主動式ETF'));
+  assert.ok(app.includes("addEventListener('click', () => renderSearchDropdown(true))"));
+  assert.ok(app.includes('已在配方中'));
 });

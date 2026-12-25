@@ -1,5 +1,6 @@
 import { ASSETS, ASSET_MAP, PRESET_RECIPES, DEFAULT_RISK_FREE_RATE, RETURN_DATES } from './assets-data.js';
 import { buildTechnicalSeries } from './technical-indicators.js';
+import { ASSET_CATEGORIES, assetsInCategory, categoryCounts } from './asset-categories.js?v=20261225-category1';
 import { computePortfolioMetrics, detectRiskWarnings, normalizeWeights } from './quant-engine.js';
 import { runMarkowitzAnalysis } from './markowitz.js';
 import { runAllStressTests } from './stress-test.js';
@@ -11,7 +12,7 @@ import {
   formatDesensitizedShareSummary,
   buildAgeFitTemplate,
   computeDollarCostAveraging,
-} from './workflow-business.js?v=20261225-layout3';
+} from './workflow-business.js?v=20261225-category1';
 
 const PALETTE = ['#0b4a9f', '#10b981', '#f59e0b', '#6366f1', '#ec4899', '#14b8a6', '#8b5cf6', '#f97316'];
 const STORAGE_KEY = 'wealth_magician_consumer_recipes_v1';
@@ -28,6 +29,7 @@ const state = {
   riskFitAnswers: { ageBand: 'age46to55', horizon: 2, drawdownTolerance: 2, goal: 2 },
   savedRecipes: loadJson(STORAGE_KEY, []),
   dcaMonthly: 5000,
+  assetCategory: 'all',
 };
 
 function loadJson(key, fallback) {
@@ -116,7 +118,10 @@ function initControls() {
     $('recipe-sandbox').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
-  $('asset-search').addEventListener('input', renderSearchDropdown);
+  renderCategoryChips();
+  $('asset-search').addEventListener('input', () => renderSearchDropdown(true));
+  $('asset-search').addEventListener('focus', () => renderSearchDropdown(true));
+  $('asset-search').addEventListener('click', () => renderSearchDropdown(true));
   $('asset-search').addEventListener('keydown', (e) => {
     if (e.key === 'Escape') $('search-results').classList.add('hidden');
   });
@@ -202,26 +207,42 @@ function initControls() {
   });
 }
 
-function renderSearchDropdown() {
+function renderCategoryChips() {
+  const counts = categoryCounts(ASSETS);
+  $('category-chips').innerHTML = ASSET_CATEGORIES.map((c) => `
+    <button type="button" class="category-chip ${state.assetCategory === c.id ? 'active' : ''}" data-category="${c.id}" aria-pressed="${state.assetCategory === c.id}">
+      ${c.label}<span class="category-count">${counts[c.id]}</span>
+    </button>`).join('');
+  $('category-chips').querySelectorAll('[data-category]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.assetCategory = btn.dataset.category;
+      renderCategoryChips();
+      renderSearchDropdown(true);
+    });
+  });
+}
+
+function renderSearchDropdown(showCategoryList = false) {
   const q = $('asset-search').value.trim().toLowerCase();
   const box = $('search-results');
-  if (!q) {
+  if (!q && !showCategoryList) {
     box.innerHTML = '';
     box.classList.add('hidden');
     return;
   }
   const existing = new Set(state.holdings.map((h) => h.ticker));
-  const matches = ASSETS.filter(
+  const matches = assetsInCategory(ASSETS, state.assetCategory).filter(
     (a) =>
+      !q ||
       a.ticker.toLowerCase().includes(q) ||
       a.shortName.toLowerCase().includes(q) ||
       a.name.toLowerCase().includes(q) ||
       a.sector.toLowerCase().includes(q) ||
       a.assetClass.toLowerCase().includes(q)
-  ).slice(0, 12);
+  ).slice(0, 23);
   box.innerHTML =
     matches.length === 0
-      ? '<div class="search-item search-item-disabled"><span class="search-item-meta">找不到符合的標的，請換名稱或代號試試</span></div>'
+      ? '<div class="search-item search-item-disabled"><span class="search-item-meta">此分類找不到符合的標的，請換分類、名稱或代號試試</span></div>'
       : matches
           .map((a) => {
             const inRecipe = existing.has(a.ticker);
