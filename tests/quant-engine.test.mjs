@@ -30,7 +30,7 @@ import {
 } from '../js/workflow-business.js';
 
 test('Real monthly dataset & Python ETL audit are loaded and positive-definite', () => {
-  assert.equal(ASSETS.length, 23);
+  assert.equal(ASSETS.length, 37);
   assert.equal(PIPELINE_AUDIT.periods, 76);
   assert.equal(PIPELINE_AUDIT.returnRange, '2020-08 ~ 2026-11');
   assert.equal(PIPELINE_AUDIT.missingFilled, 0);
@@ -306,7 +306,7 @@ test('Usability copy: search existing, plain notes, DCA, tabs and consistent exp
   }
   assert.ok(html.includes('id="dca-monthly-input"'));
   assert.ok(html.includes('id="dca-result" class="dca-result"'));
-  assert.ok(html.includes('app.js?v=20261225-recipe-top1'));
+  assert.ok(html.includes('app.js?v=20261225-assets37'));
   const appJs = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   assert.ok(appJs.includes('function renderDcaResult'));
   assert.ok(appJs.includes("addEventListener('change', onDcaInput)"));
@@ -321,19 +321,20 @@ test('Usability copy: search existing, plain notes, DCA, tabs and consistent exp
 test('Category filter: every category has assets and dropdown expands on focus', async () => {
   const { ASSET_CATEGORIES, assetsInCategory, categoryCounts } = await import('../js/asset-categories.js');
   const counts = categoryCounts(ASSETS);
-  assert.deepEqual(ASSET_CATEGORIES.map((c) => c.label), ['全部','台股大盤ETF','高股息ETF','科技/半導體','金融股','傳產（塑化/鋼鐵）','電信','美股','債券','黃金避險']);
-  assert.equal(counts.all, 23);
-  assert.equal(counts['tw-market-etf'], 2);
+  assert.deepEqual(ASSET_CATEGORIES.map((c) => c.label), ['全部','台股大盤ETF','高股息ETF','科技/半導體','金融股','傳產/內需/航運','電信','美股','債券','全球/防禦/REITs','黃金避險']);
+  assert.equal(counts.all, 37);
+  assert.equal(counts['tw-market-etf'], 3);
   assert.equal(counts['high-dividend-etf'], 3);
   assert.equal(counts['tech-semiconductor'], 8);
-  assert.equal(counts.financial, 2);
-  assert.equal(counts.traditional, 2);
+  assert.equal(counts.financial, 3);
+  assert.equal(counts.traditional, 6);
   assert.equal(counts.telecom, 1);
-  assert.equal(counts['us-stocks'], 5);
-  assert.equal(counts.bonds, 3);
+  assert.equal(counts['us-stocks'], 11);
+  assert.equal(counts.bonds, 5);
+  assert.equal(counts['global-defensive'], 8);
   assert.equal(counts['gold-hedge'], 1);
   const covered = new Set(ASSET_CATEGORIES.filter((c) => c.id !== 'all').flatMap((c) => assetsInCategory(ASSETS, c.id).map((a) => a.ticker)));
-  assert.equal(covered.size, 23);
+  assert.equal(covered.size, 37);
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   assert.ok(html.includes('id="category-chips"'));

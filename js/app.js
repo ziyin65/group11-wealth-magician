@@ -1,6 +1,6 @@
 import { ASSETS, ASSET_MAP, PRESET_RECIPES, DEFAULT_RISK_FREE_RATE, RETURN_DATES } from './assets-data.js';
 import { buildTechnicalSeries } from './technical-indicators.js';
-import { ASSET_CATEGORIES, assetsInCategory, categoryCounts } from './asset-categories.js?v=20261225-recipe-top1';
+import { ASSET_CATEGORIES, assetsInCategory, categoryCounts } from './asset-categories.js?v=20261225-assets37';
 import { computePortfolioMetrics, detectRiskWarnings, normalizeWeights } from './quant-engine.js';
 import { runMarkowitzAnalysis } from './markowitz.js';
 import { runAllStressTests } from './stress-test.js';
@@ -12,7 +12,7 @@ import {
   formatDesensitizedShareSummary,
   buildAgeFitTemplate,
   computeDollarCostAveraging,
-} from './workflow-business.js?v=20261225-recipe-top1';
+} from './workflow-business.js?v=20261225-assets37';
 
 const PALETTE = ['#0b4a9f', '#10b981', '#f59e0b', '#6366f1', '#ec4899', '#14b8a6', '#8b5cf6', '#f97316'];
 const STORAGE_KEY = 'wealth_magician_consumer_recipes_v1';
