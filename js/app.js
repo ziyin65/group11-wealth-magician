@@ -1,6 +1,6 @@
 import { ASSETS, ASSET_MAP, PRESET_RECIPES, DEFAULT_RISK_FREE_RATE, RETURN_DATES } from './assets-data.js';
 import { buildTechnicalSeries } from './technical-indicators.js';
-import { ASSET_CATEGORIES, assetsInCategory, categoryCounts } from './asset-categories.js?v=20261225-assets42';
+import { ASSET_CATEGORIES, assetsInCategory, categoryCounts } from './asset-categories.js?v=20261225-preset-none1';
 import { computePortfolioMetrics, detectRiskWarnings, normalizeWeights } from './quant-engine.js';
 import { runMarkowitzAnalysis } from './markowitz.js';
 import { runAllStressTests } from './stress-test.js';
@@ -12,7 +12,7 @@ import {
   formatDesensitizedShareSummary,
   buildAgeFitTemplate,
   computeDollarCostAveraging,
-} from './workflow-business.js?v=20261225-assets42';
+} from './workflow-business.js?v=20261225-preset-none1';
 
 const PALETTE = ['#0b4a9f', '#10b981', '#f59e0b', '#6366f1', '#ec4899', '#14b8a6', '#8b5cf6', '#f97316'];
 const STORAGE_KEY = 'wealth_magician_consumer_recipes_v1';
@@ -66,7 +66,18 @@ function switchTab(tabId) {
   });
 }
 
+const CUSTOM_PRESET_ID = 'none';
+function markCustomRecipe() {
+  const sel = $('preset-select');
+  if (sel) sel.value = CUSTOM_PRESET_ID;
+  const hint = $('preset-hint');
+  if (hint) hint.textContent = '目前為自選配方：保留現有標的與權重，可自行增刪或拖曳調整。';
+}
 function initControls() {
+  const noneOpt = document.createElement('option');
+  noneOpt.value = CUSTOM_PRESET_ID;
+  noneOpt.textContent = '無（自選配方）';
+  $('preset-select').appendChild(noneOpt);
   PRESET_RECIPES.forEach((p) => {
     const opt = document.createElement('option');
     opt.value = p.id;
@@ -76,10 +87,16 @@ function initControls() {
   $('preset-select').value = PRESET_RECIPES[0].id;
 
   $('preset-select').addEventListener('change', (e) => {
+    if (e.target.value === CUSTOM_PRESET_ID) {
+      markCustomRecipe();
+      return;
+    }
     const recipe = PRESET_RECIPES.find((p) => p.id === e.target.value);
     if (recipe) {
       state.holdings = recipe.holdings.map((h) => ({ ...h }));
       state.userBackupHoldings = null;
+      const hint = $('preset-hint');
+      if (hint) hint.textContent = '已套用熱門範本；自行調整後會自動切換為「無（自選配方）」。';
       renderAll();
     }
   });
@@ -258,7 +275,7 @@ function renderSearchDropdown(showCategoryList = false) {
           .join('');
   box.querySelectorAll('.search-item[data-ticker]').forEach((item) => {
     item.addEventListener('click', () => {
-      state.holdings.push({ ticker: item.dataset.ticker, weight: 10 });
+      state.holdings.push({ ticker: item.dataset.ticker, weight: 10 }); markCustomRecipe();
       state.userBackupHoldings = null;
       $('asset-search').value = '';
       box.innerHTML = '';
@@ -279,7 +296,7 @@ function renderHoldings() {
     .querySelectorAll('[data-add]')
     .forEach((b) =>
       b.addEventListener('click', () => {
-        state.holdings.push({ ticker: b.dataset.add, weight: 10 });
+        state.holdings.push({ ticker: b.dataset.add, weight: 10 }); markCustomRecipe();
         state.userBackupHoldings = null;
         renderAll();
       })
@@ -323,6 +340,7 @@ function renderHoldings() {
         const i = Number(e.target.dataset.idx);
         const val = Math.max(0, Math.min(100, Number(e.target.value) || 0));
         state.holdings[i].weight = val;
+        markCustomRecipe();
         state.userBackupHoldings = null;
         const row = e.target.closest('.holding-row');
         row.querySelector('.holding-slider').value = val;
@@ -347,7 +365,7 @@ function renderHoldings() {
     .forEach((btn) => {
       btn.addEventListener('click', () => {
         if (state.holdings.length <= 1) return;
-        state.holdings.splice(Number(btn.dataset.remove), 1);
+        state.holdings.splice(Number(btn.dataset.remove), 1); markCustomRecipe();
         state.userBackupHoldings = null;
         renderAll();
       });

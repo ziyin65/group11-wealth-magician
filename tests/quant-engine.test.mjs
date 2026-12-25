@@ -296,7 +296,7 @@ test('Usability copy: search existing, plain notes, DCA, tabs and consistent exp
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const app = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
-  assert.ok(app.includes('已在配方中'));
+  assert.ok(app.includes('已在配方中')); assert.ok(app.includes('無（自選配方）')); assert.ok(app.includes('CUSTOM_PRESET_ID')); assert.ok(html.includes('選「無」則保留目前配方'));
   assert.ok(app.includes("addEventListener('focus', () => renderSearchDropdown(true))"));
   assert.ok(app.includes("if (!q && !showCategoryList)"));
   assert.ok(css.includes('grid-template-columns:repeat(6,minmax(0,1fr))'));
@@ -306,7 +306,7 @@ test('Usability copy: search existing, plain notes, DCA, tabs and consistent exp
   }
   assert.ok(html.includes('id="dca-monthly-input"'));
   assert.ok(html.includes('id="dca-result" class="dca-result"'));
-  assert.ok(html.includes('app.js?v=20261225-assets42'));
+  assert.ok(html.includes('app.js?v=20261225-preset-none1'));
   const appJs = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   assert.ok(appJs.includes('function renderDcaResult'));
   assert.ok(appJs.includes("addEventListener('change', onDcaInput)"));
@@ -341,5 +341,5 @@ test('Category filter: every category has assets and dropdown expands on focus',
   assert.ok(app.includes('renderCategoryChips'));
   assert.ok(!app.includes('主動式ETF'));
   assert.ok(app.includes("addEventListener('click', () => renderSearchDropdown(true))"));
-  assert.ok(app.includes('已在配方中'));
+  assert.ok(app.includes('已在配方中')); assert.ok(app.includes('無（自選配方）')); assert.ok(app.includes('CUSTOM_PRESET_ID')); assert.ok(html.includes('選「無」則保留目前配方'));
 });

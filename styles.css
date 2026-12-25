@@ -479,3 +479,5 @@ h3{color:var(--navy)}
 @media(max-width:420px){
   .metrics-sidebar .kpi-strip{grid-template-columns:1fr}
 }
+
+.control-hint{display:block;font-size:11px;color:#64748b;margin-top:4px;max-width:240px;line-height:1.4}
