@@ -582,3 +582,24 @@ html,body{overflow-x:hidden;max-width:100%}
   img,svg,table{max-width:100%}
   .svg-chart-box svg{max-width:none}
 }
+
+/* ===== mobile3: hard no-horizontal-overflow (390px) ===== */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{overflow-x:clip;width:100%;max-width:100%}
+@supports not (overflow:clip){html,body{overflow-x:hidden}}
+*,*::before,*::after{box-sizing:border-box}
+@media(max-width:640px){
+  body,main,section,article,header,footer,div,p,h1,h2,h3,h4,span,li,td,th{max-width:100%;min-width:0}
+  p,h1,h2,h3,h4,.section-hint,.plain-note,.alert-box,.alert-title,.alert-suggestion{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+  .app-header,.header-inner,.quick-flow-bar,.compliance-note,.workspace-grid,.metrics-sidebar,.main-column,.analysis-column,.card,.tab-panel,.mod2-grid,.matrix-section,.sector-section,.warnings-list,.table-scroll,.sector-bars,.sector-bar-item{width:100%;max-width:100%;min-width:0}
+  .workspace-grid,.mod2-grid{grid-template-columns:minmax(0,1fr)}
+  .workspace-grid>*,.mod2-grid>*,.main-column>*,.analysis-column>*{min-width:0;max-width:100%}
+  .table-scroll{overflow-x:clip}
+  .corr-table{width:100%;max-width:100%;min-width:0;table-layout:fixed;font-size:11px}
+  .corr-table th,.corr-table td{padding:5px 2px;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+  .diff-table{width:100%;max-width:100%;min-width:0;table-layout:fixed;font-size:11px}
+  .diff-table th,.diff-table td{padding:5px 2px;white-space:normal;overflow-wrap:anywhere}
+  .bar-track{width:100%;max-width:100%;overflow:hidden}
+  .bar-fill{max-width:100%}
+  img{max-width:100%;height:auto}
+}
