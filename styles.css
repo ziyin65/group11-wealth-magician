@@ -560,3 +560,25 @@ html,body{overflow-x:hidden}
   .tab-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
   .dca-result{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* ===== mobile overflow fix: step 2 heatmap / sector bars ===== */
+html,body{overflow-x:hidden;max-width:100%}
+@media(max-width:640px){
+  .workspace-grid,.main-column,.card,.tab-panel,.mod2-grid,.matrix-section,.sector-section,.warnings-list,.alert-box{max-width:100%;min-width:0}
+  .mod2-grid{grid-template-columns:minmax(0,1fr)}
+  .mod2-grid>*{min-width:0;max-width:100%}
+  .table-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .corr-table{min-width:420px;font-size:11px}
+  .corr-table th,.corr-table td{padding:5px 4px;white-space:nowrap}
+  .diff-table{min-width:480px;font-size:11px}
+  .sector-bars,.sector-bar-item,.bar-track{width:100%;max-width:100%;min-width:0}
+  .bar-fill{max-width:100%}
+  .sector-bar-label{gap:8px}
+  .sector-bar-label span{min-width:0;overflow-wrap:anywhere}
+  h3{font-size:15px;line-height:1.4;overflow-wrap:anywhere}
+  .section-hint{font-size:12px;line-height:1.6;overflow-wrap:anywhere}
+  .panel-header h2{font-size:17px;line-height:1.4;overflow-wrap:anywhere}
+  .alert-box{font-size:12.5px;line-height:1.6;overflow-wrap:anywhere}
+  img,svg,table{max-width:100%}
+  .svg-chart-box svg{max-width:none}
+}
