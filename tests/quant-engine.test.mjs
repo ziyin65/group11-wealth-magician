@@ -207,16 +207,19 @@ test('Stress tests, RiskFit, Order Sheet, Desensitization, and Business FinOps w
 });
 test('Age band shifts RiskFit profile without changing core answers', () => {
   const answers = { horizon: 2, drawdownTolerance: 2, goal: 2 };
-  const young = evaluateRiskFit({ ...answers, ageBand: 'under30' }, 0.2, -0.3);
-  const senior = evaluateRiskFit({ ...answers, ageBand: 'age60plus' }, 0.2, -0.3);
+  const young = evaluateRiskFit({ ...answers, ageBand: 'age18to35' }, 0.2, -0.3);
+  const senior = evaluateRiskFit({ ...answers, ageBand: 'age65plus' }, 0.2, -0.3);
   assert.ok(young.score > senior.score);
   assert.equal(young.profile.level, 'growth');
   assert.equal(senior.profile.level, 'conservative');
-  assert.ok(young.ageNote.includes('30 歲以下'));
-  assert.ok(senior.ageNote.includes('60 歲以上'));
-  // 未提供年齡時退回 45–59 歲預設，不報錯
+  assert.ok(young.ageNote.includes('18～35 歲'));
+  assert.ok(senior.ageNote.includes('65 歲以上') && senior.ageNote.includes('不宜選擇最高風險'));
+  // 未提供年齡時退回 46～55 歲預設，不報錯
   const fallback = evaluateRiskFit(answers, 0.2, -0.3);
-  assert.equal(fallback.ageBand.label, '45–59 歲');
+  assert.equal(fallback.ageBand.label, '46～55 歲');
+  const bands = ['age18to35','age36to45','age46to55','age56to64','age65plus'].map((b)=>evaluateRiskFit({ ...answers, ageBand: b }, 0.2, -0.3));
+  assert.deepEqual(bands.map((r)=>r.ageBand.scoreDelta), [2,1,0,-1,-2]);
+  assert.deepEqual(bands.map((r)=>r.ageBand.suggestedEquityPct), [80,70,60,50,40]);
 });
 
 test('Technical indicators: price index, KD bounds, MACD histogram identity', () => {

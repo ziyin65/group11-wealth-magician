@@ -23,7 +23,7 @@ const state = {
   activeTab: 'mod2',
   selectedStressId: 'crisis2008',
   chartTicker: '2330.TW',
-  riskFitAnswers: { ageBand: 'age45to59', horizon: 2, drawdownTolerance: 2, goal: 2 },
+  riskFitAnswers: { ageBand: 'age46to55', horizon: 2, drawdownTolerance: 2, goal: 2 },
   savedRecipes: loadJson(STORAGE_KEY, []),
 };
 
