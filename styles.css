@@ -481,3 +481,15 @@ h3{color:var(--navy)}
 }
 
 .control-hint{display:block;font-size:11px;color:#64748b;margin-top:4px;max-width:240px;line-height:1.4}
+
+/* ===== header controls alignment ===== */
+.header-controls{display:grid;grid-template-columns:minmax(170px,auto) minmax(230px,auto) auto;align-items:start;gap:12px}
+.header-controls .control-group{display:grid;grid-template-rows:18px 42px minmax(28px,auto);gap:4px;align-content:start}
+.header-controls .control-label{line-height:18px;white-space:nowrap}
+.header-controls .num-input,.header-controls .select-input,.header-controls #btn-privacy-toggle{box-sizing:border-box;height:42px;min-height:42px;margin:0}
+.header-controls .num-input,.header-controls .select-input{width:100%}
+.header-controls #btn-privacy-toggle{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;padding-top:0;padding-bottom:0}
+.header-controls .control-hint{font-size:11.5px;line-height:1.25;color:var(--muted);max-width:280px}
+.header-controls .control-hint-spacer{visibility:hidden}
+@media(max-width:900px){.header-controls{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.header-controls .control-group-button{grid-column:1/-1}.header-controls #btn-privacy-toggle{width:100%}}
+@media(max-width:560px){.header-controls{grid-template-columns:1fr}.header-controls .control-group{grid-template-rows:18px 42px auto}.header-controls .control-hint-spacer{display:none}.header-controls .control-group-button{grid-template-rows:0 42px}.header-controls .control-group-button .control-label{display:none}}
