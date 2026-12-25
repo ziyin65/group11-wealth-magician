@@ -493,3 +493,70 @@ h3{color:var(--navy)}
 .header-controls .control-hint-spacer{visibility:hidden}
 @media(max-width:900px){.header-controls{grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.header-controls .control-group-button{grid-column:1/-1}.header-controls #btn-privacy-toggle{width:100%}}
 @media(max-width:560px){.header-controls{grid-template-columns:1fr}.header-controls .control-group{grid-template-rows:18px 42px auto}.header-controls .control-hint-spacer{display:none}.header-controls .control-group-button{grid-template-rows:0 42px}.header-controls .control-group-button .control-label{display:none}}
+
+/* ===== mobile responsive: single column, touch friendly ===== */
+html,body{overflow-x:hidden}
+@media(max-width:640px){
+  body{font-size:14px}
+  .app-header{padding:12px 10px 2px}
+  .header-inner{padding:16px;border-radius:20px;gap:12px}
+  .brand-eyebrow{font-size:10px;letter-spacing:.14em}
+  .brand-block h1{font-size:20px;line-height:1.35}
+  .brand-subtitle,.brand-quote{margin-left:0}
+  .quick-flow-bar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;border-radius:16px;padding:10px 12px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+  .flow-label,.flow-step-btn,.flow-arrow{flex:0 0 auto}
+  .flow-step-btn{min-height:40px;padding:8px 12px}
+  .compliance-note{margin:12px 10px 0;padding:10px 12px;font-size:12.5px}
+  .workspace-grid{grid-template-columns:minmax(0,1fr);gap:14px;margin:14px auto;padding:0 10px 28px}
+  .metrics-sidebar{position:static;order:1}
+  .main-column{order:2;gap:14px}
+  .metrics-sidebar .kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi-card{padding:12px;border-radius:16px;min-width:0}
+  .kpi-label,.kpi-sub,.plain-note{overflow-wrap:anywhere}
+  .kpi-value{font-size:21px}
+  .kpi-value.status-ok,.kpi-value.status-warn,.kpi-value.status-danger{font-size:16px}
+  .card{padding:16px 14px;border-radius:18px;min-width:0}
+  .panel-header h2{font-size:18px}
+  .category-chips{gap:8px}
+  .category-chip{min-height:40px;padding:8px 12px;font-size:13px}
+  .search-box-wrap input,.num-input,.select-input,.save-form input,.holding-num{font-size:16px;min-height:44px}
+  .search-dropdown{left:0;right:0;max-width:100%;max-height:min(55vh,340px);overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .search-item{gap:10px;padding:12px;min-height:52px}
+  .search-item-main{min-width:0}
+  .search-item-title,.search-item-meta{overflow-wrap:anywhere}
+  .chip-btn{min-height:40px;padding:8px 12px}
+  .holding-row{padding:12px}
+  .holding-top{flex-wrap:wrap;align-items:flex-start}
+  .holding-title{flex:1 1 180px;flex-wrap:wrap}
+  .holding-name{overflow-wrap:anywhere}
+  .holding-controls{gap:8px}
+  .holding-slider{height:32px;min-width:0}
+  .holding-num{width:72px;flex:0 0 72px}
+  .remove-btn{min-width:40px;min-height:40px}
+  .holding-bottom{flex-wrap:wrap;gap:4px 10px}
+  .btn{min-height:44px;padding:10px 14px;font-size:13px}
+  .sandbox-actions .btn,.opt-actions .btn{flex:1 1 30%}
+  .allocation-visual{flex-direction:column;align-items:stretch}
+  .donut-wrap{align-self:center}
+  .save-form{flex-direction:column}
+  .save-form .btn{width:100%}
+  .tab-bar{grid-template-columns:repeat(2,minmax(0,1fr));border-radius:18px;gap:6px}
+  .tab-btn{min-height:46px;padding:9px 6px;font-size:12.5px}
+  .riskfit-questions,.finops-inputs{grid-template-columns:1fr}
+  .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  .corr-table,.diff-table{min-width:560px}
+  .svg-chart-box{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .svg-chart-box svg{min-width:520px}
+  .comp-metrics{flex-wrap:wrap}
+  .xai-grid{grid-template-columns:1fr}
+  .dca-result{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .order-summary-strip{gap:8px 14px}
+  .site-footer{margin:0 10px 20px;border-radius:16px}
+}
+@media(max-width:380px){
+  .metrics-sidebar .kpi-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi-card{padding:10px}
+  .kpi-value{font-size:19px}
+  .tab-bar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dca-result{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

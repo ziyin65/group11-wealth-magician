@@ -306,7 +306,7 @@ test('Usability copy: search existing, plain notes, DCA, tabs and consistent exp
   }
   assert.ok(html.includes('id="dca-monthly-input"'));
   assert.ok(html.includes('id="dca-result" class="dca-result"'));
-  assert.ok(html.includes('app.js?v=20261226-age-label1'));
+  assert.ok(html.includes('app.js?v=20261226-mobile1'));
   const appJs = readFileSync(new URL('../js/app.js', import.meta.url), 'utf8');
   assert.ok(appJs.includes('function renderDcaResult'));
   assert.ok(appJs.includes("addEventListener('change', onDcaInput)"));
