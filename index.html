@@ -121,6 +121,7 @@
         <button type="button" class="tab-btn active" data-tab="mod2" role="tab" aria-selected="true">📊 風險與連動體檢</button>
         <button type="button" class="tab-btn" data-tab="mod3" role="tab" aria-selected="false">✨ 黃金比例最佳化</button>
         <button type="button" class="tab-btn" data-tab="mod4" role="tab" aria-selected="false">🛡 真實歷史區間回測</button>
+        <button type="button" class="tab-btn" data-tab="chart" role="tab" aria-selected="false">📈 個股走勢與指標</button>
         <button type="button" class="tab-btn" data-tab="exec" role="tab" aria-selected="false">🧾 適配測驗與下單清單</button>
       </div>
 
@@ -218,7 +219,37 @@
         </div>
       </div>
 
-      <!-- 分頁 4：適配測驗與下單清單 -->
+      <!-- 分頁 4：個股走勢與技術指標 -->
+      <div id="tab-chart" class="card tab-panel">
+        <div class="panel-header">
+          <div>
+            <h2>個股走勢圖與技術指標</h2>
+            <p class="section-hint" style="margin:4px 0 0">像券商 App 一樣看單一標的近年走勢，下方附 KD 與 MACD。資料為月頻調整後價格指數（2020-07 = 100，含股息效果），非即時報價；KD 以月收盤估算，與日頻 KD 不同，僅供趨勢參考、不構成買賣建議。</p>
+          </div>
+          <label class="control-group" for="chart-asset-select">
+            <span class="control-label">選擇標的</span>
+            <select id="chart-asset-select" class="select-input"></select>
+          </label>
+        </div>
+        <div id="chart-summary" class="order-summary-strip" style="margin:0 0 10px"></div>
+        <h3>價格走勢（調整後價格指數）</h3>
+        <div id="price-chart-wrap" class="svg-chart-box"></div>
+        <h3>KD 指標（月頻估算）</h3>
+        <div class="chart-legend">
+          <span class="legend-item"><i class="dot" style="background:#0b4a9f"></i>K 值</span>
+          <span class="legend-item"><i class="dot" style="background:#f59e0b"></i>D 值</span>
+        </div>
+        <div id="kd-chart-wrap" class="svg-chart-box"></div>
+        <h3>MACD 指標（月頻）</h3>
+        <div class="chart-legend">
+          <span class="legend-item"><i class="dot" style="background:#0b4a9f"></i>DIF</span>
+          <span class="legend-item"><i class="dot" style="background:#dc2626"></i>MACD 線</span>
+          <span class="legend-item"><i class="dot" style="background:#94a3b8"></i>柱狀</span>
+        </div>
+        <div id="macd-chart-wrap" class="svg-chart-box"></div>
+      </div>
+
+      <!-- 分頁 5：適配測驗與下單清單 -->
       <div id="tab-exec" class="card tab-panel">
         <div class="panel-header">
           <div>
@@ -230,7 +261,16 @@
           <h3>30 秒風險承受度小測驗</h3>
           <div class="riskfit-questions">
             <label class="rf-q">
-              <span>1. 預計投資期間</span>
+              <span>1. 您的年齡區間</span>
+              <select id="rf-age" class="select-input">
+                <option value="under30">30 歲以下（離退休還久）</option>
+                <option value="age30to44">30–44 歲（累積資產中）</option>
+                <option value="age45to59" selected>45–59 歲（接近退休規劃）</option>
+                <option value="age60plus">60 歲以上（退休或將退休）</option>
+              </select>
+            </label>
+            <label class="rf-q">
+              <span>2. 預計投資期間</span>
               <select id="rf-horizon" class="select-input">
                 <option value="1">1–3 年（短期資金）</option>
                 <option value="2" selected>3–7 年（中期累積）</option>
@@ -238,7 +278,7 @@
               </select>
             </label>
             <label class="rf-q">
-              <span>2. 可容忍的最大帳面回撤</span>
+              <span>3. 可容忍的最大帳面回撤</span>
               <select id="rf-dd" class="select-input">
                 <option value="1">-15% 以內（睡得著優先）</option>
                 <option value="2" selected>-30% 以內（可接受合理波動）</option>
@@ -246,7 +286,7 @@
               </select>
             </label>
             <label class="rf-q">
-              <span>3. 主要理財目標</span>
+              <span>4. 主要理財目標</span>
               <select id="rf-goal" class="select-input">
                 <option value="1">保本與穩定配息</option>
                 <option value="2" selected>穩健打敗大盤波動</option>

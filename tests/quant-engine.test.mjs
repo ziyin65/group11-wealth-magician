@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { ASSETS, ASSET_MAP, PRESET_RECIPES, DEFAULT_RISK_FREE_RATE, PIPELINE_AUDIT } from '../js/assets-data.js';
+import { ASSETS, ASSET_MAP, PRESET_RECIPES, DEFAULT_RISK_FREE_RATE, PIPELINE_AUDIT, RETURN_DATES } from '../js/assets-data.js';
+import { buildTechnicalSeries, buildPriceIndex, computeKd, computeMacd } from '../js/technical-indicators.js';
 import {
   normalizeWeights,
   buildCorrelationMatrix,
@@ -26,7 +27,7 @@ import {
 } from '../js/workflow-business.js';
 
 test('Real monthly dataset & Python ETL audit are loaded and positive-definite', () => {
-  assert.equal(ASSETS.length, 15);
+  assert.equal(ASSETS.length, 23);
   assert.equal(PIPELINE_AUDIT.periods, 76);
   assert.equal(PIPELINE_AUDIT.returnRange, '2020-08 ~ 2026-11');
   assert.equal(PIPELINE_AUDIT.missingFilled, 0);
@@ -203,4 +204,50 @@ test('Stress tests, RiskFit, Order Sheet, Desensitization, and Business FinOps w
   assert.equal(finops.ltvTwd, 199 * 8);
   const conservative = computeBusinessModelFinOps({ mau: 2000, proConversionPct: 1.5, brokerConversionPct: 0.3, brokerCpaTwd: 400 });
   assert.ok(conservative.totalMonthlyRevenue < finops.totalMonthlyRevenue);
+});
+test('Age band shifts RiskFit profile without changing core answers', () => {
+  const answers = { horizon: 2, drawdownTolerance: 2, goal: 2 };
+  const young = evaluateRiskFit({ ...answers, ageBand: 'under30' }, 0.2, -0.3);
+  const senior = evaluateRiskFit({ ...answers, ageBand: 'age60plus' }, 0.2, -0.3);
+  assert.ok(young.score > senior.score);
+  assert.equal(young.profile.level, 'growth');
+  assert.equal(senior.profile.level, 'conservative');
+  assert.ok(young.ageNote.includes('30 歲以下'));
+  assert.ok(senior.ageNote.includes('60 歲以上'));
+  // 未提供年齡時退回 45–59 歲預設，不報錯
+  const fallback = evaluateRiskFit(answers, 0.2, -0.3);
+  assert.equal(fallback.ageBand.label, '45–59 歲');
+});
+
+test('Technical indicators: price index, KD bounds, MACD histogram identity', () => {
+  const idx = buildPriceIndex([0.1, -0.1, 0.05]);
+  assert.equal(idx.length, 4);
+  assert.ok(Math.abs(idx[1] - 110) < 1e-9);
+  assert.ok(Math.abs(idx[2] - 99) < 1e-9);
+
+  const tech = buildTechnicalSeries(ASSET_MAP['2330.TW'], RETURN_DATES);
+  assert.equal(tech.priceIndex.length, 77);
+  assert.equal(tech.dates[0], '2020-07');
+  assert.equal(tech.dates[76], '2026-11');
+  assert.ok(tech.kLine.every((v) => v >= 0 && v <= 100));
+  assert.ok(tech.dLine.every((v) => v >= 0 && v <= 100));
+  tech.histogram.forEach((h, i) => assert.ok(Math.abs(h - (tech.dif[i] - tech.macdLine[i])) < 1e-9));
+  assert.ok(Number.isFinite(tech.latest.k) && Number.isFinite(tech.latest.macd));
+
+  const flat = computeKd([100, 100, 100]);
+  assert.ok(flat.kLine.every((v) => Math.abs(v - 50) < 1e-9));
+  const macdFlat = computeMacd([100, 100, 100, 100]);
+  assert.ok(macdFlat.dif.every((v) => Math.abs(v) < 1e-9));
+});
+
+test('Expanded Taiwan assets have full common sample and crisis handling', () => {
+  const added = ['006208.TW', '00713.TW', '2317.TW', '2308.TW', '2412.TW', '2891.TW', '1301.TW', '2002.TW'];
+  for (const t of added) {
+    assert.ok(ASSET_MAP[t], `${t} should exist`);
+    assert.equal(ASSET_MAP[t].monthlyReturns.length, 76);
+    assert.equal(ASSET_MAP[t].currency, 'TWD');
+    assert.ok(ASSET_MAP[t].price > 0);
+  }
+  const stress = runAllStressTests([ASSET_MAP['2317.TW'], ASSET_MAP['2412.TW']], [50, 50], 1000000);
+  assert.ok(stress.every((r) => r.available && Number.isFinite(r.portfolioMaxDrawdown)));
 });

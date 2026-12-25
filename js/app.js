@@ -1,4 +1,5 @@
-import { ASSETS, ASSET_MAP, PRESET_RECIPES, DEFAULT_RISK_FREE_RATE } from './assets-data.js';
+import { ASSETS, ASSET_MAP, PRESET_RECIPES, DEFAULT_RISK_FREE_RATE, RETURN_DATES } from './assets-data.js';
+import { buildTechnicalSeries } from './technical-indicators.js';
 import { computePortfolioMetrics, detectRiskWarnings, normalizeWeights } from './quant-engine.js';
 import { runMarkowitzAnalysis } from './markowitz.js';
 import { runAllStressTests } from './stress-test.js';
@@ -21,7 +22,8 @@ const state = {
   userBackupHoldings: null,
   activeTab: 'mod2',
   selectedStressId: 'crisis2008',
-  riskFitAnswers: { horizon: 2, drawdownTolerance: 2, goal: 2 },
+  chartTicker: '2330.TW',
+  riskFitAnswers: { ageBand: 'age45to59', horizon: 2, drawdownTolerance: 2, goal: 2 },
   savedRecipes: loadJson(STORAGE_KEY, []),
 };
 
@@ -137,15 +139,28 @@ function initControls() {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
 
+  ASSETS.forEach((a) => {
+    const opt = document.createElement('option');
+    opt.value = a.ticker;
+    opt.textContent = `${a.shortName} (${a.ticker})`;
+    $('chart-asset-select').appendChild(opt);
+  });
+  $('chart-asset-select').value = state.chartTicker;
+  $('chart-asset-select').addEventListener('change', (e) => {
+    state.chartTicker = e.target.value;
+    renderChartTab();
+  });
+
   $('cap-slider').addEventListener('input', (e) => {
     state.maxWeightCap = Number(e.target.value) / 100;
     $('cap-readout').textContent = `${e.target.value}%`;
     renderAnalysisOnly();
   });
 
-  ['rf-horizon', 'rf-dd', 'rf-goal'].forEach((id) => {
+  ['rf-age', 'rf-horizon', 'rf-dd', 'rf-goal'].forEach((id) => {
     $(id).addEventListener('change', () => {
       state.riskFitAnswers = {
+        ageBand: $('rf-age').value,
         horizon: Number($('rf-horizon').value),
         drawdownTolerance: Number($('rf-dd').value),
         goal: Number($('rf-goal').value),
@@ -197,7 +212,7 @@ function renderSearchDropdown() {
 
 function renderHoldings() {
   const existing = new Set(state.holdings.map((h) => h.ticker));
-  const candidates = ['IEF', 'GLD', 'SPY', '0050.TW', '00878.TW', 'TLT'].filter((t) => !existing.has(t)).slice(0, 4);
+  const candidates = ['0050.TW', '00878.TW', '006208.TW', '2317.TW', '2412.TW', 'IEF', 'GLD', 'SPY'].filter((t) => !existing.has(t)).slice(0, 4);
   $('quick-add-chips').innerHTML = candidates
     .map((t) => `<button type="button" class="chip-btn" data-add="${t}">+ ${ASSET_MAP[t].shortName}</button>`)
     .join('');
@@ -224,7 +239,10 @@ function renderHoldings() {
             <span class="holding-name">${asset.shortName} (${asset.ticker})</span>
             <span class="holding-tag">${asset.sector}</span>
           </div>
-          <button type="button" class="remove-btn" data-remove="${idx}" title="移除標的" ${state.holdings.length <= 1 ? 'disabled' : ''}>✕</button>
+          <span>
+            <button type="button" class="chip-btn" data-chart="${asset.ticker}" title="看走勢圖與 KD/MACD">📈 走勢</button>
+            <button type="button" class="remove-btn" data-remove="${idx}" title="移除標的" ${state.holdings.length <= 1 ? 'disabled' : ''}>✕</button>
+          </span>
         </div>
         <div class="holding-controls">
           <input type="range" class="holding-slider" min="0" max="100" step="1" value="${h.weight}" data-idx="${idx}" />
@@ -253,6 +271,17 @@ function renderHoldings() {
         renderAnalysisOnly();
       });
     });
+
+  $('holdings-list')
+    .querySelectorAll('[data-chart]')
+    .forEach((btn) =>
+      btn.addEventListener('click', () => {
+        state.chartTicker = btn.dataset.chart;
+        $('chart-asset-select').value = state.chartTicker;
+        renderChartTab();
+        switchTab('chart');
+      })
+    );
 
   $('holdings-list')
     .querySelectorAll('[data-remove]')
@@ -571,6 +600,82 @@ function renderModule4(stressResults) {
   $('stress-chart-wrap').innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:460px;max-height:230px">${grid}${xLbl}<path d="${mD}" fill="none" stroke="#64748b" stroke-width="2.5" stroke-dasharray="5 4" /><path d="${pD}" fill="none" stroke="#0b4a9f" stroke-width="3" /></svg>`;
 }
 
+function lineChartSvg(seriesList, dates, { height = 180, yMin = null, yMax = null, bars = null, refLines = [] } = {}) {
+  const W = 640, H = height, pad = { top: 14, right: 16, bottom: 28, left: 44 };
+  const all = seriesList.flatMap((s) => s.values);
+  if (bars) all.push(...bars);
+  const lo = yMin !== null ? yMin : Math.min(...all);
+  const hi = yMax !== null ? yMax : Math.max(...all);
+  const span = Math.max(1e-9, hi - lo);
+  const n = dates.length;
+  const sx = (i) => pad.left + (i / Math.max(1, n - 1)) * (W - pad.left - pad.right);
+  const sy = (v) => H - pad.bottom - ((v - lo) / span) * (H - pad.top - pad.bottom);
+  const grid = [0, 0.5, 1]
+    .map((f) => {
+      const v = lo + span * f;
+      return `<line x1="${pad.left}" y1="${sy(v)}" x2="${W - pad.right}" y2="${sy(v)}" stroke="#e2e8f0" stroke-dasharray="3 3" /><text x="${pad.left - 6}" y="${sy(v) + 4}" text-anchor="end" font-size="11" fill="#5a6a85">${v.toFixed(Math.abs(v) < 10 ? 1 : 0)}</text>`;
+    })
+    .join('');
+  const refs = refLines
+    .filter((v) => v >= lo && v <= hi)
+    .map((v) => `<line x1="${pad.left}" y1="${sy(v)}" x2="${W - pad.right}" y2="${sy(v)}" stroke="#cbd5e1" stroke-dasharray="5 4" />`)
+    .join('');
+  const step = Math.max(1, Math.floor(n / 6));
+  const xLbl = dates
+    .map((d, i) => (i % step === 0 || i === n - 1 ? `<text x="${sx(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#5a6a85">${d.slice(2)}</text>` : ''))
+    .join('');
+  const barSvg = bars
+    ? bars
+        .map((v, i) => {
+          const bw = Math.max(1, (W - pad.left - pad.right) / n - 1);
+          const y0 = sy(0);
+          const y1 = sy(v);
+          return `<rect x="${(sx(i) - bw / 2).toFixed(1)}" y="${Math.min(y0, y1).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0.5, Math.abs(y1 - y0)).toFixed(1)}" fill="${v >= 0 ? '#10b981' : '#dc2626'}" opacity="0.55" />`;
+        })
+        .join('')
+    : '';
+  const paths = seriesList
+    .map((s) => {
+      const d = s.values.map((v, i) => `${i === 0 ? 'M' : 'L'} ${sx(i).toFixed(1)} ${sy(v).toFixed(1)}`).join(' ');
+      return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="2.5" stroke-linejoin="round" />`;
+    })
+    .join('');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="min-width:460px;max-height:${H + 10}px">${grid}${refs}${xLbl}${barSvg}${paths}</svg>`;
+}
+
+function renderChartTab() {
+  const asset = ASSET_MAP[state.chartTicker] || ASSETS[0];
+  const tech = buildTechnicalSeries(asset, RETURN_DATES);
+  const L = tech.latest;
+  $('chart-summary').innerHTML = `
+    <span><strong>${asset.name} (${asset.ticker})</strong> · ${asset.sector}</span>
+    <span>參考價 ${asset.currency} ${asset.price}（${asset.priceDate}，非即時）</span>
+    <span>價格指數 ${L.priceIndex.toFixed(1)}</span>
+    <span>K ${L.k.toFixed(1)} / D ${L.d.toFixed(1)}</span>
+    <span>DIF ${L.dif.toFixed(2)} / MACD ${L.macd.toFixed(2)}</span>`;
+  $('price-chart-wrap').innerHTML = lineChartSvg(
+    [{ values: tech.priceIndex, color: '#0b4a9f' }],
+    tech.dates,
+    { height: 200, refLines: [100] }
+  );
+  $('kd-chart-wrap').innerHTML = lineChartSvg(
+    [
+      { values: tech.kLine, color: '#0b4a9f' },
+      { values: tech.dLine, color: '#f59e0b' },
+    ],
+    tech.dates,
+    { height: 150, yMin: 0, yMax: 100, refLines: [20, 80] }
+  );
+  $('macd-chart-wrap').innerHTML = lineChartSvg(
+    [
+      { values: tech.dif, color: '#0b4a9f' },
+      { values: tech.macdLine, color: '#dc2626' },
+    ],
+    tech.dates,
+    { height: 150, bars: tech.histogram, refLines: [0] }
+  );
+}
+
 function renderExecutionTab(assets, metrics, stress2008) {
   const mdd2008 = stress2008 && stress2008.available ? stress2008.portfolioMaxDrawdown : null;
   const rf = evaluateRiskFit(state.riskFitAnswers, metrics.volatility, mdd2008);
@@ -579,6 +684,7 @@ function renderExecutionTab(assets, metrics, stress2008) {
   rfBox.innerHTML = `
     <div class="alert-title">您的投資屬性：${rf.profile.label}（建議波動上限 ${fmtPct(rf.profile.maxVol, 0)}）</div>
     <div>${rf.matchMessage}</div>
+    <div style="margin-top:6px;color:var(--muted)">${rf.ageNote}</div>
     ${!rf.matched ? `<div style="margin-top:8px"><button id="btn-fit-preset" type="button" class="btn btn-primary">一鍵切換為適配推薦範本</button></div>` : ''}`;
   const fitBtn = $('btn-fit-preset');
   if (fitBtn) {
@@ -692,3 +798,4 @@ function renderAll() {
 
 initControls();
 renderAll();
+renderChartTab();

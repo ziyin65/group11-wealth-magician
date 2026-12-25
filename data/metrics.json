@@ -3,22 +3,22 @@
   "dataAudit": {
     "source": "Yahoo Finance chart API (monthly close/adjclose; TWD=X for USD/TWD)",
     "sourceFile": "data/raw_historical_prices.csv",
-    "retrievedAt": "2026-12-24",
+    "retrievedAt": "2026-12-25",
     "dateRange": "2020-07 ~ 2026-11",
     "returnRange": "2020-08 ~ 2026-11",
     "periods": 76,
-    "assetCount": 15,
-    "totalRawRows": 1155,
+    "assetCount": 23,
+    "totalRawRows": 1771,
     "dedupRemoved": 0,
     "formatNormalized": 0,
     "missingFilled": 0,
     "missingInCommonSample": 0,
-    "outliersWinsorizedForCovariance": 30,
+    "outliersWinsorizedForCovariance": 46,
     "returnBasis": "TWD adjusted-close monthly returns (USD assets converted at month-end USD/TWD)",
     "referencePriceDate": "2026-11-30",
     "usdTwdRate": 32.9871,
     "shrinkageMethod": "Ledoit-Wolf-inspired diagonal shrinkage (delta=0.20) on 2.5%/97.5% winsorized returns; raw returns retained for backtest/MDD",
-    "generatedAt": "2026-12-25 09:59:12 UTC"
+    "generatedAt": "2026-12-25 13:33:23 UTC"
   },
   "assumptions": {
     "riskFreeRate": 0.02,
@@ -53,18 +53,18 @@
             "0056.TW": 0.25
           },
           "arithmeticAnnualReturn": 0.369546,
-          "cagr": 0.389438,
+          "cagr": 0.389437,
           "volatility": 0.253348,
           "sharpeRatio": 1.379708,
-          "sortinoRatio": 2.524831,
-          "calmarRatio": 1.051493,
+          "sortinoRatio": 2.524828,
+          "calmarRatio": 1.051492,
           "maxDrawdown": -0.370366,
           "turnoverFromCurrent": 0,
           "crisisBacktests": {
             "crisis2008": {
               "available": true,
               "period": "2007/10 – 2010/06",
-              "portfolioMaxDrawdown": -0.582554,
+              "portfolioMaxDrawdown": -0.582553,
               "marketMaxDrawdown": -0.466824,
               "excludedTickers": [
                 "0056.TW"
@@ -74,7 +74,7 @@
               "available": true,
               "period": "2020/01 – 2020/12",
               "portfolioMaxDrawdown": -0.089804,
-              "marketMaxDrawdown": -0.191595,
+              "marketMaxDrawdown": -0.191596,
               "excludedTickers": []
             },
             "rateHike2022": {
@@ -97,15 +97,15 @@
           "cagr": 0.371943,
           "volatility": 0.242826,
           "sharpeRatio": 1.37528,
-          "sortinoRatio": 2.470454,
-          "calmarRatio": 1.034331,
+          "sortinoRatio": 2.470451,
+          "calmarRatio": 1.03433,
           "maxDrawdown": -0.359598,
           "turnoverFromCurrent": 0.083333,
           "crisisBacktests": {
             "crisis2008": {
               "available": true,
               "period": "2007/10 – 2010/06",
-              "portfolioMaxDrawdown": -0.598307,
+              "portfolioMaxDrawdown": -0.598306,
               "marketMaxDrawdown": -0.466824,
               "excludedTickers": [
                 "0056.TW"
@@ -114,8 +114,8 @@
             "covid2020": {
               "available": true,
               "period": "2020/01 – 2020/12",
-              "portfolioMaxDrawdown": -0.091238,
-              "marketMaxDrawdown": -0.191595,
+              "portfolioMaxDrawdown": -0.091239,
+              "marketMaxDrawdown": -0.191596,
               "excludedTickers": []
             },
             "rateHike2022": {
@@ -138,7 +138,7 @@
           "volatility": 0.150648,
           "sharpeRatio": 1.308098,
           "sortinoRatio": 2.433001,
-          "calmarRatio": 1.146511,
+          "calmarRatio": 1.146512,
           "maxDrawdown": -0.195973,
           "turnoverFromCurrent": null,
           "crisisBacktests": {
@@ -154,8 +154,8 @@
             "covid2020": {
               "available": true,
               "period": "2020/01 – 2020/12",
-              "portfolioMaxDrawdown": -0.191595,
-              "marketMaxDrawdown": -0.191595,
+              "portfolioMaxDrawdown": -0.191596,
+              "marketMaxDrawdown": -0.191596,
               "excludedTickers": []
             },
             "rateHike2022": {
@@ -175,18 +175,18 @@
             "0056.TW": 0.298372
           },
           "arithmeticAnnualReturn": 0.351482,
-          "cagr": 0.369742,
+          "cagr": 0.369741,
           "volatility": 0.239795,
           "sharpeRatio": 1.382357,
-          "sortinoRatio": 2.497188,
-          "calmarRatio": 1.051168,
+          "sortinoRatio": 2.497184,
+          "calmarRatio": 1.051167,
           "maxDrawdown": -0.351744,
           "turnoverFromCurrent": 0.048372,
           "crisisBacktests": {
             "crisis2008": {
               "available": true,
               "period": "2007/10 – 2010/06",
-              "portfolioMaxDrawdown": -0.564716,
+              "portfolioMaxDrawdown": -0.564715,
               "marketMaxDrawdown": -0.466824,
               "excludedTickers": [
                 "0056.TW"
@@ -195,14 +195,14 @@
             "covid2020": {
               "available": true,
               "period": "2020/01 – 2020/12",
-              "portfolioMaxDrawdown": -0.094408,
-              "marketMaxDrawdown": -0.191595,
+              "portfolioMaxDrawdown": -0.094409,
+              "marketMaxDrawdown": -0.191596,
               "excludedTickers": []
             },
             "rateHike2022": {
               "available": true,
               "period": "2022/01 – 2023/06",
-              "portfolioMaxDrawdown": -0.348826,
+              "portfolioMaxDrawdown": -0.348827,
               "marketMaxDrawdown": -0.195973,
               "excludedTickers": []
             }
@@ -219,8 +219,8 @@
           "cagr": 0.327599,
           "volatility": 0.214881,
           "sharpeRatio": 1.366015,
-          "sortinoRatio": 2.400951,
-          "calmarRatio": 1.010704,
+          "sortinoRatio": 2.400949,
+          "calmarRatio": 1.010703,
           "maxDrawdown": -0.32413,
           "turnoverFromCurrent": 0.15,
           "crisisBacktests": {
@@ -237,13 +237,13 @@
               "available": true,
               "period": "2020/01 – 2020/12",
               "portfolioMaxDrawdown": -0.107536,
-              "marketMaxDrawdown": -0.191595,
+              "marketMaxDrawdown": -0.191596,
               "excludedTickers": []
             },
             "rateHike2022": {
               "available": true,
               "period": "2022/01 – 2023/06",
-              "portfolioMaxDrawdown": -0.324129,
+              "portfolioMaxDrawdown": -0.32413,
               "marketMaxDrawdown": -0.195973,
               "excludedTickers": []
             }
@@ -327,15 +327,15 @@
           "cagr": 0.135433,
           "volatility": 0.088675,
           "sharpeRatio": 1.264597,
-          "sortinoRatio": 2.264628,
-          "calmarRatio": 1.303529,
+          "sortinoRatio": 2.264634,
+          "calmarRatio": 1.303533,
           "maxDrawdown": -0.103897,
           "turnoverFromCurrent": 0,
           "crisisBacktests": {
             "crisis2008": {
               "available": true,
               "period": "2007/10 – 2010/06",
-              "portfolioMaxDrawdown": -0.144829,
+              "portfolioMaxDrawdown": -0.14483,
               "marketMaxDrawdown": -0.466824,
               "excludedTickers": [
                 "0050.TW"
@@ -344,8 +344,8 @@
             "covid2020": {
               "available": true,
               "period": "2020/01 – 2020/12",
-              "portfolioMaxDrawdown": -0.086653,
-              "marketMaxDrawdown": -0.191595,
+              "portfolioMaxDrawdown": -0.086655,
+              "marketMaxDrawdown": -0.191596,
               "excludedTickers": []
             },
             "rateHike2022": {
@@ -369,9 +369,9 @@
           "cagr": 0.144529,
           "volatility": 0.092521,
           "sharpeRatio": 1.302946,
-          "sortinoRatio": 2.431771,
-          "calmarRatio": 1.421695,
-          "maxDrawdown": -0.10166,
+          "sortinoRatio": 2.431776,
+          "calmarRatio": 1.4217,
+          "maxDrawdown": -0.101659,
           "turnoverFromCurrent": 0.15,
           "crisisBacktests": {
             "crisis2008": {
@@ -387,13 +387,13 @@
               "available": true,
               "period": "2020/01 – 2020/12",
               "portfolioMaxDrawdown": -0.078379,
-              "marketMaxDrawdown": -0.191595,
+              "marketMaxDrawdown": -0.191596,
               "excludedTickers": []
             },
             "rateHike2022": {
               "available": true,
               "period": "2022/01 – 2023/06",
-              "portfolioMaxDrawdown": -0.101659,
+              "portfolioMaxDrawdown": -0.10166,
               "marketMaxDrawdown": -0.195973,
               "excludedTickers": []
             }
@@ -410,7 +410,7 @@
           "volatility": 0.150648,
           "sharpeRatio": 1.308098,
           "sortinoRatio": 2.433001,
-          "calmarRatio": 1.146511,
+          "calmarRatio": 1.146512,
           "maxDrawdown": -0.195973,
           "turnoverFromCurrent": null,
           "crisisBacktests": {
@@ -426,8 +426,8 @@
             "covid2020": {
               "available": true,
               "period": "2020/01 – 2020/12",
-              "portfolioMaxDrawdown": -0.191595,
-              "marketMaxDrawdown": -0.191595,
+              "portfolioMaxDrawdown": -0.191596,
+              "marketMaxDrawdown": -0.191596,
               "excludedTickers": []
             },
             "rateHike2022": {
@@ -443,17 +443,17 @@
           "label": "Max Sharpe 黃金配比（單檔上限40%）",
           "weights": {
             "SPY": 0.4,
-            "0050.TW": 0.310887,
+            "0050.TW": 0.310886,
             "IEF": 0,
-            "GLD": 0.289113
+            "GLD": 0.289114
           },
           "arithmeticAnnualReturn": 0.18662,
           "cagr": 0.194507,
           "volatility": 0.116932,
           "sharpeRatio": 1.424931,
-          "sortinoRatio": 2.745445,
-          "calmarRatio": 1.452098,
-          "maxDrawdown": -0.133949,
+          "sortinoRatio": 2.745447,
+          "calmarRatio": 1.452102,
+          "maxDrawdown": -0.133948,
           "turnoverFromCurrent": 0.3,
           "crisisBacktests": {
             "crisis2008": {
@@ -469,7 +469,7 @@
               "available": true,
               "period": "2020/01 – 2020/12",
               "portfolioMaxDrawdown": -0.132343,
-              "marketMaxDrawdown": -0.191595,
+              "marketMaxDrawdown": -0.191596,
               "excludedTickers": []
             },
             "rateHike2022": {
@@ -492,9 +492,9 @@
           "arithmeticAnnualReturn": 0.104281,
           "cagr": 0.105739,
           "volatility": 0.076322,
-          "sharpeRatio": 1.104282,
-          "sortinoRatio": 1.809944,
-          "calmarRatio": 1.519232,
+          "sharpeRatio": 1.104283,
+          "sortinoRatio": 1.809951,
+          "calmarRatio": 1.519239,
           "maxDrawdown": -0.0696,
           "turnoverFromCurrent": 0.18813,
           "crisisBacktests": {
@@ -511,13 +511,13 @@
               "available": true,
               "period": "2020/01 – 2020/12",
               "portfolioMaxDrawdown": -0.0565,
-              "marketMaxDrawdown": -0.191595,
+              "marketMaxDrawdown": -0.191596,
               "excludedTickers": []
             },
             "rateHike2022": {
               "available": true,
               "period": "2022/01 – 2023/06",
-              "portfolioMaxDrawdown": -0.069601,
+              "portfolioMaxDrawdown": -0.0696,
               "marketMaxDrawdown": -0.195973,
               "excludedTickers": []
             }
@@ -541,7 +541,7 @@
           "ticker": "IEF",
           "shortName": "美債7-10年",
           "weight": 0.3,
-          "riskContribution": 0.088153
+          "riskContribution": 0.088152
         },
         {
           "ticker": "GLD",
@@ -617,9 +617,9 @@
           "cagr": 0.218857,
           "volatility": 0.153577,
           "sharpeRatio": 1.261654,
-          "sortinoRatio": 2.310592,
-          "calmarRatio": 0.967048,
-          "maxDrawdown": -0.226315,
+          "sortinoRatio": 2.310593,
+          "calmarRatio": 0.967049,
+          "maxDrawdown": -0.226314,
           "turnoverFromCurrent": 0,
           "crisisBacktests": {
             "crisis2008": {
@@ -636,8 +636,8 @@
             "covid2020": {
               "available": true,
               "period": "2020/01 – 2020/12",
-              "portfolioMaxDrawdown": -0.133674,
-              "marketMaxDrawdown": -0.191595,
+              "portfolioMaxDrawdown": -0.133675,
+              "marketMaxDrawdown": -0.191596,
               "excludedTickers": [
                 "00878.TW"
               ]
@@ -663,8 +663,8 @@
           "cagr": 0.177761,
           "volatility": 0.133706,
           "sharpeRatio": 1.16231,
-          "sortinoRatio": 2.028314,
-          "calmarRatio": 0.785893,
+          "sortinoRatio": 2.028316,
+          "calmarRatio": 0.785894,
           "maxDrawdown": -0.22619,
           "turnoverFromCurrent": 0.25,
           "crisisBacktests": {
@@ -682,8 +682,8 @@
             "covid2020": {
               "available": true,
               "period": "2020/01 – 2020/12",
-              "portfolioMaxDrawdown": -0.070501,
-              "marketMaxDrawdown": -0.191595,
+              "portfolioMaxDrawdown": -0.0705,
+              "marketMaxDrawdown": -0.191596,
               "excludedTickers": [
                 "00878.TW"
               ]
@@ -691,7 +691,7 @@
             "rateHike2022": {
               "available": true,
               "period": "2022/01 – 2023/06",
-              "portfolioMaxDrawdown": -0.226189,
+              "portfolioMaxDrawdown": -0.22619,
               "marketMaxDrawdown": -0.195973,
               "excludedTickers": []
             }
@@ -708,7 +708,7 @@
           "volatility": 0.150648,
           "sharpeRatio": 1.308098,
           "sortinoRatio": 2.433001,
-          "calmarRatio": 1.146511,
+          "calmarRatio": 1.146512,
           "maxDrawdown": -0.195973,
           "turnoverFromCurrent": null,
           "crisisBacktests": {
@@ -724,8 +724,8 @@
             "covid2020": {
               "available": true,
               "period": "2020/01 – 2020/12",
-              "portfolioMaxDrawdown": -0.191595,
-              "marketMaxDrawdown": -0.191595,
+              "portfolioMaxDrawdown": -0.191596,
+              "marketMaxDrawdown": -0.191596,
               "excludedTickers": []
             },
             "rateHike2022": {
@@ -750,7 +750,7 @@
           "volatility": 0.171844,
           "sharpeRatio": 1.403105,
           "sortinoRatio": 2.687809,
-          "calmarRatio": 1.15823,
+          "calmarRatio": 1.158231,
           "maxDrawdown": -0.235684,
           "turnoverFromCurrent": 0.25,
           "crisisBacktests": {
@@ -769,7 +769,7 @@
               "available": true,
               "period": "2020/01 – 2020/12",
               "portfolioMaxDrawdown": -0.189907,
-              "marketMaxDrawdown": -0.191595,
+              "marketMaxDrawdown": -0.191596,
               "excludedTickers": [
                 "00878.TW"
               ]
@@ -786,7 +786,7 @@
         {
           "label": "Min Vol 安穩低波配比（單檔上限40%）",
           "weights": {
-            "0050.TW": 0.16269,
+            "0050.TW": 0.162689,
             "00878.TW": 0.299415,
             "2881.TW": 0.137896,
             "00679B.TW": 0.4
@@ -795,8 +795,8 @@
           "cagr": 0.117592,
           "volatility": 0.113892,
           "sharpeRatio": 0.87327,
-          "sortinoRatio": 1.382055,
-          "calmarRatio": 0.551777,
+          "sortinoRatio": 1.382059,
+          "calmarRatio": 0.551778,
           "maxDrawdown": -0.213114,
           "turnoverFromCurrent": 0.3,
           "crisisBacktests": {
@@ -815,7 +815,7 @@
               "available": true,
               "period": "2020/01 – 2020/12",
               "portfolioMaxDrawdown": -0.056066,
-              "marketMaxDrawdown": -0.191595,
+              "marketMaxDrawdown": -0.191596,
               "excludedTickers": [
                 "00878.TW"
               ]

@@ -4,8 +4,17 @@ import { normalizeWeights } from './quant-engine.js';
 /**
  * 落地執行 Step 1：個人化風險體適能測驗 (RiskFit Check)
  */
+export const AGE_BANDS = {
+  under30: { label: '30 歲以下', scoreDelta: 2, suggestedEquityPct: 80, note: '年輕、離退休還久，跌下來有時間等它漲回來，可以承受比較大的波動。' },
+  age30to44: { label: '30–44 歲', scoreDelta: 1, suggestedEquityPct: 70, note: '還在累積資產階段，可承受中等偏高的波動，但要開始留意分散。' },
+  age45to59: { label: '45–59 歲', scoreDelta: 0, suggestedEquityPct: 60, note: '接近退休規劃期，報酬與穩定要兼顧，建議保留債券緩衝。' },
+  age60plus: { label: '60 歲以上', scoreDelta: -2, suggestedEquityPct: 40, note: '退休後收入來源減少，跌深了比較難補回來，建議偏保守、保護本金。' },
+};
+
 export function evaluateRiskFit(answers, portfolioVol, portfolioMdd2008) {
-  const score = (answers.horizon || 2) + (answers.drawdownTolerance || 2) + (answers.goal || 2);
+  const ageBand = AGE_BANDS[answers.ageBand] || AGE_BANDS.age45to59;
+  const baseScore = (answers.horizon || 2) + (answers.drawdownTolerance || 2) + (answers.goal || 2);
+  const score = baseScore + ageBand.scoreDelta;
 
   let profile;
   if (score <= 4) {
@@ -53,7 +62,8 @@ export function evaluateRiskFit(answers, portfolioVol, portfolioMdd2008) {
     matchMessage = `⚠ 風險超標提醒：${issues.join('，')}。建議一鍵套用馬可維茲最低風險配比或防禦範例。`;
   }
 
-  return { score, profile, matched, volOk, mddOk, matchMessage };
+  const ageNote = `年齡評估（${ageBand.label}）：${ageBand.note}以「110 減年齡」粗估，股票類資產建議約 ${ageBand.suggestedEquityPct}% 上下，僅供參考、不是投資建議。`;
+  return { score, baseScore, ageBand, ageNote, profile, matched, volOk, mddOk, matchMessage };
 }
 
 /**

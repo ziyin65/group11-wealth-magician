@@ -31,7 +31,7 @@ CRISIS_JS_PATH = os.path.join(JS_DIR, "crisis-windows-data.js")
 
 START_MONTH, END_MONTH = "2020-07", "2026-11"
 CRISIS_START_MONTH = "2007-01"
-RETRIEVED_AT = "2026-12-24"
+RETRIEVED_AT = "2026-12-25"
 
 CRISIS_WINDOWS_META = [
     {
@@ -77,6 +77,14 @@ ASSET_META = [
     {"ticker":"IEF","sourceTicker":"IEF","name":"美國7-10年公債 ETF","shortName":"美債7-10年","sector":"政府公債","assetClass":"債券ETF","currency":"USD","lotSize":1,"factors":[-0.26,-0.10,-0.05,0.84,0.15],"stressShocks":{"crisis2008":0.15,"covid2020":0.10,"rateHike2022":-0.15}},
     {"ticker":"00679B.TW","sourceTicker":"00679B.TWO","name":"元大美債20年","shortName":"元大美債","sector":"政府公債","assetClass":"債券ETF","currency":"TWD","lotSize":1000,"factors":[-0.22,-0.09,-0.04,0.85,0.15],"stressShocks":{"crisis2008":0.20,"covid2020":0.14,"rateHike2022":-0.27}},
     {"ticker":"GLD","sourceTicker":"GLD","name":"黃金現貨 ETF","shortName":"黃金 ETF","sector":"貴金屬避險","assetClass":"商品ETF","currency":"USD","lotSize":1,"factors":[0.06,0.02,0.04,0.22,0.88],"stressShocks":{"crisis2008":0.08,"covid2020":0.12,"rateHike2022":-0.03}},
+    {"ticker":"006208.TW","sourceTicker":"006208.TW","name":"富邦台50","shortName":"富邦台50","sector":"台股大盤","assetClass":"台股ETF","currency":"TWD","lotSize":1000,"factors":[0.55,0.40,0.58,-0.06,0.04],"stressShocks":{"crisis2008":-0.45,"covid2020":-0.26,"rateHike2022":-0.26}},
+    {"ticker":"00713.TW","sourceTicker":"00713.TW","name":"元大台灣高息低波","shortName":"元大高息低波","sector":"高股息綜合","assetClass":"台股ETF","currency":"TWD","lotSize":1000,"factors":[0.40,0.10,0.66,-0.04,0.06],"stressShocks":{"crisis2008":-0.34,"covid2020":-0.20,"rateHike2022":-0.14}},
+    {"ticker":"2317.TW","sourceTicker":"2317.TW","name":"鴻海","shortName":"鴻海","sector":"電子代工","assetClass":"台股","currency":"TWD","lotSize":1000,"factors":[0.50,0.42,0.36,-0.07,0.03],"stressShocks":{"crisis2008":-0.50,"covid2020":-0.28,"rateHike2022":-0.30}},
+    {"ticker":"2308.TW","sourceTicker":"2308.TW","name":"台達電","shortName":"台達電","sector":"電子零組件","assetClass":"台股","currency":"TWD","lotSize":1000,"factors":[0.50,0.48,0.32,-0.07,0.03],"stressShocks":{"crisis2008":-0.48,"covid2020":-0.26,"rateHike2022":-0.32}},
+    {"ticker":"2412.TW","sourceTicker":"2412.TW","name":"中華電","shortName":"中華電","sector":"電信","assetClass":"台股","currency":"TWD","lotSize":1000,"factors":[0.30,0.06,0.62,-0.02,0.05],"stressShocks":{"crisis2008":-0.30,"covid2020":-0.12,"rateHike2022":-0.10}},
+    {"ticker":"2891.TW","sourceTicker":"2891.TW","name":"中信金","shortName":"中信金","sector":"金融","assetClass":"台股","currency":"TWD","lotSize":1000,"factors":[0.46,0.06,0.64,-0.02,0.04],"stressShocks":{"crisis2008":-0.56,"covid2020":-0.26,"rateHike2022":-0.22}},
+    {"ticker":"1301.TW","sourceTicker":"1301.TW","name":"台塑","shortName":"台塑","sector":"塑化","assetClass":"台股","currency":"TWD","lotSize":1000,"factors":[0.44,0.08,0.52,-0.03,0.04],"stressShocks":{"crisis2008":-0.52,"covid2020":-0.30,"rateHike2022":-0.28}},
+    {"ticker":"2002.TW","sourceTicker":"2002.TW","name":"中鋼","shortName":"中鋼","sector":"鋼鐵","assetClass":"台股","currency":"TWD","lotSize":1000,"factors":[0.44,0.08,0.50,-0.03,0.04],"stressShocks":{"crisis2008":-0.54,"covid2020":-0.28,"rateHike2022":-0.26}},
 ]
 
 def month_range_between(start_ym, end_ym):
@@ -132,7 +140,7 @@ def fetch_raw_csv(path):
     return len(rows)
 
 def fetch_crisis_raw_csv(path):
-    """自 2007-01 起抓取 15 檔標的與 TWD=X 之月頻 close/adj_close，未上市月份留空不填補。"""
+    """自 2007-01 起抓取全部標的與 TWD=X 之月頻 close/adj_close，未上市月份留空不填補。"""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     # 2006-12-01 UTC ~ 2026-12-31 UTC
     p1 = int(datetime(2006, 12, 1, tzinfo=timezone.utc).timestamp())
