@@ -99,6 +99,11 @@ ASSET_META = [
     {"ticker":"SHY","sourceTicker":"SHY","name":"美國1-3年公債 ETF","shortName":"美債1-3年","sector":"政府公債","assetClass":"債券ETF","currency":"USD","lotSize":1,"factors":[-0.08,-0.03,-0.02,0.45,0.10],"stressShocks":{"crisis2008":0.06,"covid2020":0.04,"rateHike2022":-0.05}},
     {"ticker":"LQD","sourceTicker":"LQD","name":"投資級公司債 ETF","shortName":"投資級公司債","sector":"公司債","assetClass":"債券ETF","currency":"USD","lotSize":1,"factors":[0.12,0.00,0.02,0.62,0.12],"stressShocks":{"crisis2008":-0.08,"covid2020":-0.10,"rateHike2022":-0.16}},
     {"ticker":"VNQ","sourceTicker":"VNQ","name":"Vanguard 不動產 ETF","shortName":"VNQ 不動產","sector":"不動產REITs","assetClass":"REITsETF","currency":"USD","lotSize":1,"factors":[0.62,0.06,0.08,-0.08,0.10],"stressShocks":{"crisis2008":-0.58,"covid2020":-0.36,"rateHike2022":-0.28}},
+    {"ticker":"3711.TW","sourceTicker":"3711.TW","name":"日月光投控","shortName":"日月光投控","sector":"半導體封測","assetClass":"台股","currency":"TWD","lotSize":1000,"factors":[0.50,0.44,0.38,-0.07,0.03],"stressShocks":{"crisis2008":-0.52,"covid2020":-0.28,"rateHike2022":-0.36}},
+    {"ticker":"2886.TW","sourceTicker":"2886.TW","name":"兆豐金","shortName":"兆豐金","sector":"金融","assetClass":"台股","currency":"TWD","lotSize":1000,"factors":[0.44,0.05,0.66,-0.02,0.04],"stressShocks":{"crisis2008":-0.52,"covid2020":-0.24,"rateHike2022":-0.18}},
+    {"ticker":"KO","sourceTicker":"KO","name":"可口可樂 Coca-Cola","shortName":"可口可樂","sector":"必需消費","assetClass":"美股","currency":"USD","lotSize":1,"factors":[0.48,0.06,0.10,-0.03,0.05],"stressShocks":{"crisis2008":-0.34,"covid2020":-0.20,"rateHike2022":-0.08}},
+    {"ticker":"2382.TW","sourceTicker":"2382.TW","name":"廣達","shortName":"廣達","sector":"AI伺服器","assetClass":"台股","currency":"TWD","lotSize":1000,"factors":[0.52,0.52,0.34,-0.07,0.03],"stressShocks":{"crisis2008":-0.50,"covid2020":-0.28,"rateHike2022":-0.34}},
+    {"ticker":"3231.TW","sourceTicker":"3231.TW","name":"緯創","shortName":"緯創","sector":"AI伺服器","assetClass":"台股","currency":"TWD","lotSize":1000,"factors":[0.50,0.46,0.36,-0.07,0.03],"stressShocks":{"crisis2008":-0.52,"covid2020":-0.30,"rateHike2022":-0.32}},
 ]
 
 def month_range_between(start_ym, end_ym):

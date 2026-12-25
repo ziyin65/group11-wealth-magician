@@ -7,18 +7,18 @@
     "dateRange": "2020-07 ~ 2026-11",
     "returnRange": "2020-08 ~ 2026-11",
     "periods": 76,
-    "assetCount": 37,
-    "totalRawRows": 2849,
+    "assetCount": 42,
+    "totalRawRows": 3234,
     "dedupRemoved": 0,
     "formatNormalized": 0,
     "missingFilled": 0,
     "missingInCommonSample": 0,
-    "outliersWinsorizedForCovariance": 74,
+    "outliersWinsorizedForCovariance": 84,
     "returnBasis": "TWD adjusted-close monthly returns (USD assets converted at month-end USD/TWD)",
     "referencePriceDate": "2026-11-30",
     "usdTwdRate": 32.9871,
     "shrinkageMethod": "Ledoit-Wolf-inspired diagonal shrinkage (delta=0.20) on 2.5%/97.5% winsorized returns; raw returns retained for backtest/MDD",
-    "generatedAt": "2026-12-25 15:38:22 UTC"
+    "generatedAt": "2026-12-25 15:55:53 UTC"
   },
   "assumptions": {
     "riskFreeRate": 0.02,
@@ -56,8 +56,8 @@
           "cagr": 0.389437,
           "volatility": 0.253348,
           "sharpeRatio": 1.379708,
-          "sortinoRatio": 2.52483,
-          "calmarRatio": 1.051491,
+          "sortinoRatio": 2.524827,
+          "calmarRatio": 1.051489,
           "maxDrawdown": -0.370367,
           "turnoverFromCurrent": 0,
           "crisisBacktests": {
@@ -65,7 +65,7 @@
               "available": true,
               "period": "2007/10 – 2010/06",
               "portfolioMaxDrawdown": -0.582553,
-              "marketMaxDrawdown": -0.466824,
+              "marketMaxDrawdown": -0.466825,
               "excludedTickers": [
                 "0056.TW"
               ]
@@ -97,16 +97,16 @@
           "cagr": 0.371943,
           "volatility": 0.242826,
           "sharpeRatio": 1.37528,
-          "sortinoRatio": 2.470453,
-          "calmarRatio": 1.034329,
-          "maxDrawdown": -0.359598,
+          "sortinoRatio": 2.470451,
+          "calmarRatio": 1.034327,
+          "maxDrawdown": -0.359599,
           "turnoverFromCurrent": 0.083333,
           "crisisBacktests": {
             "crisis2008": {
               "available": true,
               "period": "2007/10 – 2010/06",
-              "portfolioMaxDrawdown": -0.598307,
-              "marketMaxDrawdown": -0.466824,
+              "portfolioMaxDrawdown": -0.598306,
+              "marketMaxDrawdown": -0.466825,
               "excludedTickers": [
                 "0056.TW"
               ]
@@ -137,7 +137,7 @@
           "cagr": 0.224685,
           "volatility": 0.150648,
           "sharpeRatio": 1.308098,
-          "sortinoRatio": 2.432993,
+          "sortinoRatio": 2.433003,
           "calmarRatio": 1.146512,
           "maxDrawdown": -0.195973,
           "turnoverFromCurrent": null,
@@ -145,8 +145,8 @@
             "crisis2008": {
               "available": true,
               "period": "2007/10 – 2010/06",
-              "portfolioMaxDrawdown": -0.466824,
-              "marketMaxDrawdown": -0.466824,
+              "portfolioMaxDrawdown": -0.466825,
+              "marketMaxDrawdown": -0.466825,
               "excludedTickers": [
                 "0050.TW"
               ]
@@ -178,8 +178,8 @@
           "cagr": 0.369741,
           "volatility": 0.239795,
           "sharpeRatio": 1.382357,
-          "sortinoRatio": 2.497186,
-          "calmarRatio": 1.051166,
+          "sortinoRatio": 2.497183,
+          "calmarRatio": 1.051164,
           "maxDrawdown": -0.351744,
           "turnoverFromCurrent": 0.048372,
           "crisisBacktests": {
@@ -187,7 +187,7 @@
               "available": true,
               "period": "2007/10 – 2010/06",
               "portfolioMaxDrawdown": -0.564715,
-              "marketMaxDrawdown": -0.466824,
+              "marketMaxDrawdown": -0.466825,
               "excludedTickers": [
                 "0056.TW"
               ]
@@ -195,14 +195,14 @@
             "covid2020": {
               "available": true,
               "period": "2020/01 – 2020/12",
-              "portfolioMaxDrawdown": -0.094409,
+              "portfolioMaxDrawdown": -0.09441,
               "marketMaxDrawdown": -0.191595,
               "excludedTickers": []
             },
             "rateHike2022": {
               "available": true,
               "period": "2022/01 – 2023/06",
-              "portfolioMaxDrawdown": -0.348826,
+              "portfolioMaxDrawdown": -0.348827,
               "marketMaxDrawdown": -0.195973,
               "excludedTickers": []
             }
@@ -219,16 +219,16 @@
           "cagr": 0.327599,
           "volatility": 0.214881,
           "sharpeRatio": 1.366015,
-          "sortinoRatio": 2.40095,
-          "calmarRatio": 1.010702,
-          "maxDrawdown": -0.32413,
+          "sortinoRatio": 2.400947,
+          "calmarRatio": 1.0107,
+          "maxDrawdown": -0.324131,
           "turnoverFromCurrent": 0.15,
           "crisisBacktests": {
             "crisis2008": {
               "available": true,
               "period": "2007/10 – 2010/06",
               "portfolioMaxDrawdown": -0.515542,
-              "marketMaxDrawdown": -0.466824,
+              "marketMaxDrawdown": -0.466825,
               "excludedTickers": [
                 "0056.TW"
               ]
@@ -324,19 +324,19 @@
             "GLD": 0.15
           },
           "arithmeticAnnualReturn": 0.132138,
-          "cagr": 0.135432,
+          "cagr": 0.135433,
           "volatility": 0.088675,
           "sharpeRatio": 1.264596,
-          "sortinoRatio": 2.264621,
-          "calmarRatio": 1.303529,
+          "sortinoRatio": 2.264633,
+          "calmarRatio": 1.303534,
           "maxDrawdown": -0.103897,
           "turnoverFromCurrent": 0,
           "crisisBacktests": {
             "crisis2008": {
               "available": true,
               "period": "2007/10 – 2010/06",
-              "portfolioMaxDrawdown": -0.144829,
-              "marketMaxDrawdown": -0.466824,
+              "portfolioMaxDrawdown": -0.14483,
+              "marketMaxDrawdown": -0.466825,
               "excludedTickers": [
                 "0050.TW"
               ]
@@ -344,7 +344,7 @@
             "covid2020": {
               "available": true,
               "period": "2020/01 – 2020/12",
-              "portfolioMaxDrawdown": -0.086654,
+              "portfolioMaxDrawdown": -0.086653,
               "marketMaxDrawdown": -0.191595,
               "excludedTickers": []
             },
@@ -369,16 +369,16 @@
           "cagr": 0.144529,
           "volatility": 0.092521,
           "sharpeRatio": 1.302945,
-          "sortinoRatio": 2.431766,
+          "sortinoRatio": 2.431774,
           "calmarRatio": 1.421696,
-          "maxDrawdown": -0.101659,
+          "maxDrawdown": -0.10166,
           "turnoverFromCurrent": 0.15,
           "crisisBacktests": {
             "crisis2008": {
               "available": true,
               "period": "2007/10 – 2010/06",
               "portfolioMaxDrawdown": -0.145208,
-              "marketMaxDrawdown": -0.466824,
+              "marketMaxDrawdown": -0.466825,
               "excludedTickers": [
                 "0050.TW"
               ]
@@ -386,7 +386,7 @@
             "covid2020": {
               "available": true,
               "period": "2020/01 – 2020/12",
-              "portfolioMaxDrawdown": -0.078378,
+              "portfolioMaxDrawdown": -0.078379,
               "marketMaxDrawdown": -0.191595,
               "excludedTickers": []
             },
@@ -409,7 +409,7 @@
           "cagr": 0.224685,
           "volatility": 0.150648,
           "sharpeRatio": 1.308098,
-          "sortinoRatio": 2.432993,
+          "sortinoRatio": 2.433003,
           "calmarRatio": 1.146512,
           "maxDrawdown": -0.195973,
           "turnoverFromCurrent": null,
@@ -417,8 +417,8 @@
             "crisis2008": {
               "available": true,
               "period": "2007/10 – 2010/06",
-              "portfolioMaxDrawdown": -0.466824,
-              "marketMaxDrawdown": -0.466824,
+              "portfolioMaxDrawdown": -0.466825,
+              "marketMaxDrawdown": -0.466825,
               "excludedTickers": [
                 "0050.TW"
               ]
@@ -447,20 +447,20 @@
             "IEF": 0,
             "GLD": 0.289113
           },
-          "arithmeticAnnualReturn": 0.18662,
-          "cagr": 0.194506,
+          "arithmeticAnnualReturn": 0.186621,
+          "cagr": 0.194507,
           "volatility": 0.116932,
           "sharpeRatio": 1.424931,
-          "sortinoRatio": 2.745439,
+          "sortinoRatio": 2.745448,
           "calmarRatio": 1.452099,
-          "maxDrawdown": -0.133948,
+          "maxDrawdown": -0.133949,
           "turnoverFromCurrent": 0.3,
           "crisisBacktests": {
             "crisis2008": {
               "available": true,
               "period": "2007/10 – 2010/06",
-              "portfolioMaxDrawdown": -0.233935,
-              "marketMaxDrawdown": -0.466824,
+              "portfolioMaxDrawdown": -0.233936,
+              "marketMaxDrawdown": -0.466825,
               "excludedTickers": [
                 "0050.TW"
               ]
@@ -492,9 +492,9 @@
           "arithmeticAnnualReturn": 0.104281,
           "cagr": 0.105739,
           "volatility": 0.076322,
-          "sharpeRatio": 1.104281,
-          "sortinoRatio": 1.809938,
-          "calmarRatio": 1.519232,
+          "sharpeRatio": 1.104282,
+          "sortinoRatio": 1.809947,
+          "calmarRatio": 1.519235,
           "maxDrawdown": -0.0696,
           "turnoverFromCurrent": 0.18813,
           "crisisBacktests": {
@@ -502,7 +502,7 @@
               "available": true,
               "period": "2007/10 – 2010/06",
               "portfolioMaxDrawdown": -0.113697,
-              "marketMaxDrawdown": -0.466824,
+              "marketMaxDrawdown": -0.466825,
               "excludedTickers": [
                 "0050.TW"
               ]
@@ -616,17 +616,17 @@
           "arithmeticAnnualReturn": 0.213761,
           "cagr": 0.218857,
           "volatility": 0.153577,
-          "sharpeRatio": 1.261654,
-          "sortinoRatio": 2.310589,
-          "calmarRatio": 0.967049,
+          "sharpeRatio": 1.261653,
+          "sortinoRatio": 2.310597,
+          "calmarRatio": 0.967052,
           "maxDrawdown": -0.226314,
           "turnoverFromCurrent": 0,
           "crisisBacktests": {
             "crisis2008": {
               "available": true,
               "period": "2007/10 – 2010/06",
-              "portfolioMaxDrawdown": -0.451447,
-              "marketMaxDrawdown": -0.466824,
+              "portfolioMaxDrawdown": -0.451446,
+              "marketMaxDrawdown": -0.466825,
               "excludedTickers": [
                 "0050.TW",
                 "00878.TW",
@@ -663,16 +663,16 @@
           "cagr": 0.177761,
           "volatility": 0.133706,
           "sharpeRatio": 1.16231,
-          "sortinoRatio": 2.028313,
-          "calmarRatio": 0.785893,
-          "maxDrawdown": -0.22619,
+          "sortinoRatio": 2.028322,
+          "calmarRatio": 0.785898,
+          "maxDrawdown": -0.226189,
           "turnoverFromCurrent": 0.25,
           "crisisBacktests": {
             "crisis2008": {
               "available": true,
               "period": "2007/10 – 2010/06",
-              "portfolioMaxDrawdown": -0.451447,
-              "marketMaxDrawdown": -0.466824,
+              "portfolioMaxDrawdown": -0.451446,
+              "marketMaxDrawdown": -0.466825,
               "excludedTickers": [
                 "0050.TW",
                 "00878.TW",
@@ -691,7 +691,7 @@
             "rateHike2022": {
               "available": true,
               "period": "2022/01 – 2023/06",
-              "portfolioMaxDrawdown": -0.22619,
+              "portfolioMaxDrawdown": -0.226189,
               "marketMaxDrawdown": -0.195973,
               "excludedTickers": []
             }
@@ -707,7 +707,7 @@
           "cagr": 0.224685,
           "volatility": 0.150648,
           "sharpeRatio": 1.308098,
-          "sortinoRatio": 2.432993,
+          "sortinoRatio": 2.433003,
           "calmarRatio": 1.146512,
           "maxDrawdown": -0.195973,
           "turnoverFromCurrent": null,
@@ -715,8 +715,8 @@
             "crisis2008": {
               "available": true,
               "period": "2007/10 – 2010/06",
-              "portfolioMaxDrawdown": -0.466824,
-              "marketMaxDrawdown": -0.466824,
+              "portfolioMaxDrawdown": -0.466825,
+              "marketMaxDrawdown": -0.466825,
               "excludedTickers": [
                 "0050.TW"
               ]
@@ -746,19 +746,19 @@
             "00679B.TW": 0
           },
           "arithmeticAnnualReturn": 0.261116,
-          "cagr": 0.272976,
+          "cagr": 0.272977,
           "volatility": 0.171844,
           "sharpeRatio": 1.403105,
-          "sortinoRatio": 2.687806,
-          "calmarRatio": 1.158231,
+          "sortinoRatio": 2.687812,
+          "calmarRatio": 1.158232,
           "maxDrawdown": -0.235684,
           "turnoverFromCurrent": 0.25,
           "crisisBacktests": {
             "crisis2008": {
               "available": true,
               "period": "2007/10 – 2010/06",
-              "portfolioMaxDrawdown": -0.451447,
-              "marketMaxDrawdown": -0.466824,
+              "portfolioMaxDrawdown": -0.451446,
+              "marketMaxDrawdown": -0.466825,
               "excludedTickers": [
                 "0050.TW",
                 "00878.TW",
@@ -792,19 +792,19 @@
             "00679B.TW": 0.4
           },
           "arithmeticAnnualReturn": 0.119459,
-          "cagr": 0.117591,
+          "cagr": 0.117592,
           "volatility": 0.113892,
           "sharpeRatio": 0.87327,
-          "sortinoRatio": 1.382054,
-          "calmarRatio": 0.551776,
-          "maxDrawdown": -0.213114,
+          "sortinoRatio": 1.382067,
+          "calmarRatio": 0.551783,
+          "maxDrawdown": -0.213113,
           "turnoverFromCurrent": 0.3,
           "crisisBacktests": {
             "crisis2008": {
               "available": true,
               "period": "2007/10 – 2010/06",
-              "portfolioMaxDrawdown": -0.451447,
-              "marketMaxDrawdown": -0.466824,
+              "portfolioMaxDrawdown": -0.451446,
+              "marketMaxDrawdown": -0.466825,
               "excludedTickers": [
                 "0050.TW",
                 "00878.TW",
@@ -814,7 +814,7 @@
             "covid2020": {
               "available": true,
               "period": "2020/01 – 2020/12",
-              "portfolioMaxDrawdown": -0.056065,
+              "portfolioMaxDrawdown": -0.056066,
               "marketMaxDrawdown": -0.191595,
               "excludedTickers": [
                 "00878.TW"
@@ -835,13 +835,13 @@
           "ticker": "0050.TW",
           "shortName": "台灣50",
           "weight": 0.4,
-          "riskContribution": 0.514639
+          "riskContribution": 0.514638
         },
         {
           "ticker": "00878.TW",
           "shortName": "國泰高股息",
           "weight": 0.35,
-          "riskContribution": 0.319295
+          "riskContribution": 0.319296
         },
         {
           "ticker": "2881.TW",
